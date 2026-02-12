@@ -1,0 +1,2846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Numbers - Number Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 15px 0;
+            }
+            
+            header h1 {
+                font-size: 1.5em;
+                text-align: center;
+                margin-bottom: 15px;
+            }
+            
+            nav {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .nav-link {
+                padding: 12px 15px;
+                text-align: center;
+                font-size: 14px;
+                border-radius: 6px;
+                margin: 2px 0;
+                background: #f8f9fa;
+            }
+            
+            .nav-link.active {
+                background: #007bff;
+                color: white;
+            }
+            
+            .availability-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            
+            .assign-form {
+                padding: 15px;
+            }
+            
+            .form-group {
+                margin-bottom: 20px;
+            }
+            
+            input, select {
+                font-size: 16px;
+                padding: 12px;
+                width: 100%;
+            }
+            
+            .btn {
+                padding: 15px 20px;
+                font-size: 16px;
+                width: 100%;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-buttons .btn {
+                margin: 5px 0;
+            }
+            
+            .numbers-textarea {
+                font-size: 14px;
+                min-height: 150px;
+            }
+
+            /* Tab Styles for Mobile */
+            .action-tabs {
+                flex-direction: column;
+            }
+            
+            .tab-btn {
+                margin: 2px 0;
+                border-radius: 5px;
+            }
+            
+            .range-group {
+                padding: 8px;
+            }
+            
+            .range-checkbox-group {
+                max-height: 300px;
+            }
+            
+            .range-checkbox-item {
+                padding: 12px 10px;
+            }
+            
+            .range-checkbox-info {
+                font-size: 0.85em;
+            }
+
+            .number-count-controls {
+                flex-direction: column;
+            }
+            
+            .count-input-group {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            
+            .unassign-type-selector {
+                flex-direction: column;
+            }
+            
+            .client-range-details {
+                margin: 10px 0;
+                padding: 10px;
+            }
+        }
+
+        /* Base Styles */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .nav-link {
+            padding: 10px 15px;
+            text-decoration: none;
+            color: #333;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .nav-link.active {
+            background: #007bff;
+            color: white;
+        }
+        
+        .availability-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .availability-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .availability-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #1890ff;
+            text-align: center;
+        }
+        
+        .range-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        
+        .availability-count {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .availability-count.high {
+            color: #28a745;
+        }
+        
+        .availability-count.medium {
+            color: #ffc107;
+        }
+        
+        .availability-count.low {
+            color: #dc3545;
+        }
+        
+        .total-count {
+            font-size: 0.8em;
+            color: #666;
+        }
+        
+        .assign-form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .form-help {
+            display: block;
+            margin-top: 5px;
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .text-link {
+            color: #007bff;
+            text-decoration: none;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .numbers-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        /* Tab Styles */
+        .action-tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            border: none;
+            background: #f8f9fa;
+            cursor: pointer;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+            transition: all 0.3s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .tab-btn:hover {
+            background: #e9ecef;
+        }
+
+        .tab-btn.active {
+            background: #007bff;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Client Range Details */
+        .client-range-details {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #007bff;
+            display: none;
+        }
+
+        .client-range-details.active {
+            display: block;
+        }
+
+        .client-range-details h4 {
+            margin-top: 0;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .client-range-details ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .client-range-details li {
+            padding: 5px 0;
+            border-bottom: 1px solid #cce5ff;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .client-range-details li:last-child {
+            border-bottom: none;
+        }
+
+        .client-range-details .range-name {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .client-range-details .range-count {
+            color: #007bff;
+            font-weight: bold;
+        }
+
+        /* Unassign Type Selector */
+        .unassign-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .unassign-type-btn {
+            padding: 10px 20px;
+            border: 1px solid #ddd;
+            background: #f8f9fa;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .unassign-type-btn:hover {
+            background: #e9ecef;
+        }
+
+        .unassign-type-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        /* Unassign Options Container */
+        .unassign-options-container {
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: #f8f9fa;
+            margin-bottom: 20px;
+        }
+
+        /* Bulk Unassign Styles */
+        .bulk-unassign-container {
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: #f8f9fa;
+            margin-bottom: 20px;
+        }
+
+        .bulk-unassign-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #e9ecef;
+        }
+
+        .bulk-unassign-item {
+            padding: 8px;
+            border: 1px solid #e9ecef;
+            border-radius: 3px;
+            background: white;
+        }
+
+        .bulk-unassign-item label {
+            display: flex;
+            align-items: center;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .bulk-unassign-item input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        /* Range Checkbox Styles */
+        .range-checkbox-group {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+            background: white;
+        }
+
+        .range-checkbox-item {
+            padding: 12px 15px;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .range-checkbox-item:hover {
+            background: #f8f9fa;
+            border-color: #007bff;
+        }
+
+        .range-checkbox-item.selected {
+            background: #e7f3ff;
+            border-color: #007bff;
+        }
+
+        .range-checkbox-item label {
+            display: flex;
+            align-items: center;
+            margin: 0;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .range-checkbox-item input[type="checkbox"] {
+            display: block;
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .range-checkbox-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .range-checkbox-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 3px;
+            font-size: 0.95em;
+        }
+
+        .range-checkbox-info {
+            color: #6c757d;
+            font-size: 0.85em;
+        }
+
+        .range-checkbox-count {
+            font-weight: bold;
+            margin-left: 10px;
+            flex-shrink: 0;
+            font-size: 0.9em;
+            text-align: right;
+            min-width: 100px;
+        }
+
+        .range-checkbox-count.high {
+            color: #28a745;
+        }
+
+        .range-checkbox-count.medium {
+            color: #ffc107;
+        }
+
+        .range-checkbox-count.low {
+            color: #dc3545;
+        }
+
+        .range-actions {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .range-actions .btn {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        /* Reassign Styles */
+        .client-numbers-container {
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 5px;
+            background: white;
+        }
+
+        .range-numbers-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+
+        .range-numbers-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .range-numbers-title {
+            font-weight: bold;
+            color: #495057;
+            font-size: 1.1em;
+        }
+
+        .range-numbers-count {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .range-numbers-actions {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .range-numbers-actions .btn {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .number-checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 10px;
+            background: white;
+            border-radius: 3px;
+        }
+
+        .number-checkbox-item {
+            padding: 8px;
+            border: 1px solid #e9ecef;
+            border-radius: 3px;
+            background: white;
+        }
+
+        .number-checkbox-item label {
+            display: flex;
+            align-items: center;
+            margin: 0;
+            cursor: pointer;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        .number-checkbox-item input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        .number-date {
+            color: #6c757d;
+            font-size: 0.8em;
+            margin-left: 5px;
+        }
+
+        /* Number Count Controls */
+        .number-count-controls {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .count-input-group {
+            flex: 1;
+        }
+
+        .count-summary {
+            background: #e7f3ff;
+            padding: 10px 15px;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+            min-width: 150px;
+        }
+
+        .count-summary-number {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #007bff;
+            text-align: center;
+        }
+
+        .count-summary-label {
+            font-size: 0.8em;
+            color: #6c757d;
+            text-align: center;
+        }
+
+        /* Total Count Summary */
+        .total-count-summary {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #28a745;
+        }
+
+        .total-count-summary h4 {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+        }
+
+        .total-count-calculation {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #28a745;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .total-count-details {
+            color: #6c757d;
+            font-size: 0.9em;
+            text-align: center;
+        }
+
+        /* Multi-range Styles */
+        .range-breakdown ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .range-breakdown li {
+            padding: 5px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .range-breakdown li:last-child {
+            border-bottom: none;
+        }
+
+        .partial-assignment-warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .no-availability {
+            text-align: center;
+            color: #6c757d;
+            padding: 20px;
+            font-style: italic;
+        }
+
+        .advanced-actions {
+            margin-top: 40px;
+        }
+
+        .selected-ranges-summary {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #007bff;
+        }
+
+        .selected-ranges-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .selected-range-tag {
+            background: #007bff;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+        }
+
+        /* Warning Box */
+        .warning-box {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .warning-box h4 {
+            margin-top: 0;
+            color: #856404;
+        }
+
+        /* Confirmation Required */
+        .confirmation-required {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* Client Info Tooltip */
+        .client-info-tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .client-info-tooltip .tooltip-text {
+            visibility: hidden;
+            width: 300px;
+            background-color: #333;
+            color: #fff;
+            text-align: left;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1000;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -150px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .client-info-tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Client Range Info in Dropdown */
+        .client-option-info {
+            display: block;
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        /* Client Details Section */
+        .client-details-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📞 Assign & Unassign Numbers</h1>
+            <nav>
+                <a href="/" class="nav-link">Dashboard</a>
+                <a href="/assign" class="nav-link active">Assign Numbers</a>
+                <a href="/upload-main" class="nav-link">Upload Numbers</a>
+                <a href="/clients" class="nav-link">Clients</a>
+                <a href="/summary" class="nav-link">Summary</a>
+                <a href="/reports" class="nav-link">Reports</a>
+                <a href="/delete-numbers" class="nav-link">Delete Numbers</a>
+                <a href="/duplicate-management" class="nav-link active">Duplicate Management</a>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Standard Assign Tab -->
+            <div class="assign-form-container" id="assign-tab">
+                <!-- Range Availability Summary -->
+                <div class="availability-section">
+                    <h3>📊 Available Numbers by Range</h3>
+                    <div class="availability-grid" id="availabilityGrid">
+                        <!-- Availability will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Client Range Details Section -->
+                <div id="assignClientRangeDetails" class="client-range-details"></div>
+
+                <form id="assignForm" class="assign-form">
+                    <div class="form-group">
+                        <label for="client">Client Name:</label>
+                        <select id="client" name="client" required onchange="showClientRangeDetails('assign', this.value)">
+                            <option value="">Select a client</option>
+                            <!-- Client options will be loaded dynamically -->
+                        </select>
+                        <small class="form-help">Or <a href="/clients" class="text-link">create a new client</a> if none exist</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="range">Range:</label>
+                        <select id="range" name="range" required>
+                            <option value="">Select a range</option>
+                            {% for range in ranges %}
+                            <option value="{{ range }}" data-available="{{ range_summary[range].available if range in range_summary else 0 }}">
+                                {{ range }} ({{ range_summary[range].available if range in range_summary else 0 }} available)
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-help" id="rangeHelp">Select a range to see available numbers</small>
+                    </div>
+
+                    <!-- Number Count with Summary -->
+                    <div class="form-group">
+                        <div class="number-count-controls">
+                            <div class="count-input-group">
+                                <label for="count">Number Count:</label>
+                                <input type="number" id="count" name="count" required 
+                                       min="1" placeholder="How many numbers?" onchange="validateCount()">
+                                <small class="form-help" id="countHelp">Enter how many numbers to assign</small>
+                                <div id="countWarning" style="display: none; color: #dc3545; font-size: 0.9em; margin-top: 5px;"></div>
+                            </div>
+                            <div class="count-summary">
+                                <div class="count-summary-number" id="countSummary">0</div>
+                                <div class="count-summary-label">Numbers Selected</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="assignButton">Assign Numbers</button>
+                </form>
+
+                <div id="result" class="result-container" style="display: none;"></div>
+            </div>
+
+            <!-- Advanced Actions Tabs -->
+            <div class="advanced-actions">
+                <div class="action-tabs">
+                    <button class="tab-btn active" onclick="showTab('assign-tab')">Standard Assign</button>
+                    <button class="tab-btn" onclick="showTab('reassign-tab')">Reassign Numbers</button>
+                    <button class="tab-btn" onclick="showTab('multi-range-tab')">Multi-Range Assign</button>
+                    <button class="tab-btn" onclick="showTab('unassign-tab')">Unassign Numbers</button>
+                </div>
+
+                <!-- Reassign Numbers Tab -->
+                <div id="reassign-tab" class="tab-content">
+                    <div class="assign-form-container">
+                        <h3>🔄 Reassign Numbers Between Clients</h3>
+                        
+                        <!-- Client Range Details Section -->
+                        <div id="reassignClientRangeDetails" class="client-range-details"></div>
+
+                        <form id="reassignForm" class="assign-form">
+                            <div class="form-group">
+                                <label for="sourceClient">Source Client:</label>
+                                <select id="sourceClient" name="source_client" required onchange="loadClientNumbers(this.value, 'source'); showClientRangeDetails('reassign-source', this.value)">
+                                    <option value="">Select source client</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="targetClient">Target Client:</label>
+                                <select id="targetClient" name="target_client" required onchange="showClientRangeDetails('reassign-target', this.value)">
+                                    <option value="">Select target client</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Select Numbers to Reassign:</label>
+                                <div class="client-numbers-container" id="clientNumbersContainer">
+                                    <p>Select a source client to see their numbers</p>
+                                </div>
+                                <small class="form-help">Select numbers to reassign to the target client</small>
+                            </div>
+
+                            <!-- Number Count Summary for Reassign -->
+                            <div class="form-group">
+                                <div class="number-count-controls">
+                                    <div class="count-input-group">
+                                        <label>Selection Summary:</label>
+                                        <div style="padding: 10px; background: #f8f9fa; border-radius: 5px;">
+                                            <strong id="selectedNumbersCount">0</strong> numbers selected for reassignment
+                                        </div>
+                                    </div>
+                                    <div class="count-summary">
+                                        <div class="count-summary-number" id="reassignCountSummary">0</div>
+                                        <div class="count-summary-label">Total Selected</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" id="reassignButton">Reassign Selected Numbers</button>
+                        </form>
+                        <div id="reassignResult" class="result-container" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <!-- Multi-Range Assign Tab -->
+                <div id="multi-range-tab" class="tab-content">
+                    <div class="assign-form-container">
+                        <h3>🎯 Assign Numbers from Multiple Ranges</h3>
+                        
+                        <!-- Client Range Details Section -->
+                        <div id="multiRangeClientRangeDetails" class="client-range-details"></div>
+
+                        <form id="multiRangeForm" class="assign-form">
+                            <div class="form-group">
+                                <label for="multiRangeClient">Client Name:</label>
+                                <select id="multiRangeClient" name="client" required onchange="showClientRangeDetails('multiRange', this.value)">
+                                    <option value="">Select a client</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rangeCheckboxGroup">Select Ranges:</label>
+                                <div class="range-actions">
+                                    <button type="button" class="btn btn-secondary" onclick="selectAllRanges()">Select All</button>
+                                    <button type="button" class="btn btn-secondary" onclick="deselectAllRanges()">Deselect All</button>
+                                </div>
+                                <div class="range-checkbox-group" id="rangeCheckboxGroup">
+                                    <!-- Range checkboxes will be populated by JavaScript -->
+                                </div>
+                                <small class="form-help">Numbers will be assigned from EACH selected range</small>
+                            </div>
+
+                            <div id="selectedRangesSummary" class="selected-ranges-summary" style="display: none;">
+                                <strong>Selected Ranges:</strong>
+                                <div class="selected-ranges-list" id="selectedRangesList"></div>
+                            </div>
+
+                            <!-- Number Count for Multi-Range -->
+                            <div class="form-group">
+                                <div class="number-count-controls">
+                                    <div class="count-input-group">
+                                        <label for="multiRangeCount">Numbers Per Range:</label>
+                                        <input type="number" id="multiRangeCount" name="count" required min="1" 
+                                               placeholder="Numbers per range" onchange="validateMultiRangeCount()">
+                                        <small class="form-help" id="multiRangeHelp">Enter how many numbers to assign from EACH selected range</small>
+                                        <div id="multiRangeWarning" style="display: none; color: #dc3545; font-size: 0.9em; margin-top: 5px;"></div>
+                                    </div>
+                                    <div class="count-summary">
+                                        <div class="count-summary-number" id="multiRangeCountSummary">0</div>
+                                        <div class="count-summary-label">Per Range</div>
+                                    </div>
+                                </div>
+                                <div id="totalCountSummary" class="total-count-summary" style="display: none;">
+                                    <h4>📋 Total Assignment Summary</h4>
+                                    <div class="total-count-calculation">
+                                        <span id="selectedRangesCount">0</span> ranges × 
+                                        <span id="numbersPerRange">0</span> numbers each = 
+                                        <span id="totalNumbersCount">0</span> total numbers
+                                    </div>
+                                    <div class="total-count-details">
+                                        The system will assign <span id="numbersPerRange2">0</span> numbers from EACH selected range
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" id="multiRangeButton">Assign from Multiple Ranges</button>
+                        </form>
+                        <div id="multiRangeResult" class="result-container" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <!-- Unassign Numbers Tab -->
+                <div id="unassign-tab" class="tab-content">
+                    <div class="assign-form-container">
+                        <h3>🗑️ Unassign Numbers from Clients</h3>
+                        
+                        <div class="warning-box">
+                            <h4>⚠️ Warning</h4>
+                            <p>Unassigning numbers will return them to the available pool. Make sure you want to remove these numbers from the client.</p>
+                        </div>
+
+                        <!-- Unassign Type Selector -->
+                        <div class="unassign-type-selector">
+                            <button type="button" class="unassign-type-btn active" onclick="showUnassignType('bulk')">Bulk Unassign</button>
+                            <button type="button" class="unassign-type-btn" onclick="showUnassignType('by-client')">Unassign by Client</button>
+                            <button type="button" class="unassign-type-btn" onclick="showUnassignType('by-range')">Unassign by Range</button>
+                        </div>
+
+                        <!-- Bulk Unassign Section -->
+                        <div id="bulk-unassign-section" class="unassign-options-container">
+                            <h4>Bulk Unassign Specific Numbers</h4>
+                            
+                            <!-- Client Range Details Section -->
+                            <div id="bulkUnassignClientRangeDetails" class="client-range-details"></div>
+
+                            <form id="bulkUnassignForm" class="assign-form">
+                                <div class="form-group">
+                                    <label for="bulkUnassignClient">Client Name:</label>
+                                    <select id="bulkUnassignClient" name="client" required onchange="loadClientNumbersForUnassign(this.value); showClientRangeDetails('bulkUnassign', this.value)">
+                                        <option value="">Select a client</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Select Numbers to Unassign:</label>
+                                    <div class="bulk-unassign-container" id="bulkUnassignContainer">
+                                        <p>Select a client to see their numbers</p>
+                                    </div>
+                                    <small class="form-help">Select specific numbers to unassign and return to available pool</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="number-count-controls">
+                                        <div class="count-input-group">
+                                            <label>Selection Summary:</label>
+                                            <div style="padding: 10px; background: #f8f9fa; border-radius: 5px;">
+                                                <strong id="bulkSelectedNumbersCount">0</strong> numbers selected for unassignment
+                                            </div>
+                                        </div>
+                                        <div class="count-summary">
+                                            <div class="count-summary-number" id="bulkUnassignCountSummary">0</div>
+                                            <div class="count-summary-label">Total Selected</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-danger" id="bulkUnassignButton">Unassign Selected Numbers</button>
+                            </form>
+                        </div>
+
+                        <!-- Unassign by Client Section -->
+                        <div id="by-client-unassign-section" class="unassign-options-container" style="display: none;">
+                            <h4>Unassign Numbers by Client</h4>
+                            
+                            <!-- Client Range Details Section -->
+                            <div id="clientUnassignRangeDetails" class="client-range-details"></div>
+
+                            <form id="clientUnassignForm" class="assign-form">
+                                <div class="form-group">
+                                    <label for="clientUnassignSelect">Client Name:</label>
+                                    <select id="clientUnassignSelect" name="client" required onchange="loadClientNumbersForUnassign(this.value); showClientRangeDetails('clientUnassign', this.value)">
+                                        <option value="">Select a client</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="clientUnassignRanges">Specific Ranges (Optional):</label>
+                                    <textarea id="clientUnassignRanges" name="ranges" class="numbers-textarea" 
+                                              placeholder="Enter range names (one per line or comma separated)
+Leave blank to unassign ALL numbers from this client"></textarea>
+                                    <small class="form-help">Leave blank to unassign ALL numbers from this client</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="clientUnassignCount">Maximum Count (Optional):</label>
+                                    <input type="number" id="clientUnassignCount" name="count" min="1" 
+                                           placeholder="Leave blank to unassign all">
+                                    <small class="form-help">Maximum number of numbers to unassign (oldest first)</small>
+                                </div>
+
+                                <div class="confirmation-required" id="clientUnassignConfirmation" style="display: none;">
+                                    ⚠️ This will unassign <span id="clientUnassignTotal">0</span> numbers from <span id="clientUnassignName"></span>
+                                </div>
+
+                                <button type="submit" class="btn btn-danger" id="clientUnassignButton">Unassign Numbers</button>
+                            </form>
+                        </div>
+
+                        <!-- Unassign by Range Section -->
+                        <div id="by-range-unassign-section" class="unassign-options-container" style="display: none;">
+                            <h4>Unassign Numbers by Range</h4>
+                            
+                            <!-- Client Range Details Section -->
+                            <div id="rangeUnassignClientRangeDetails" class="client-range-details"></div>
+
+                            <form id="rangeUnassignForm" class="assign-form">
+                                <div class="form-group">
+                                    <label for="rangeUnassignClient">Client Name:</label>
+                                    <select id="rangeUnassignClient" name="client" required onchange="showClientRangeDetails('rangeUnassign', this.value)">
+                                        <option value="">Select a client</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Select Ranges to Unassign From:</label>
+                                    <div class="range-actions">
+                                        <button type="button" class="btn btn-secondary" onclick="selectAllUnassignRanges()">Select All</button>
+                                        <button type="button" class="btn btn-secondary" onclick="deselectAllUnassignRanges()">Deselect All</button>
+                                    </div>
+                                    <div class="range-checkbox-group" id="rangeUnassignCheckboxGroup">
+                                        <!-- Range checkboxes will be populated by JavaScript -->
+                                    </div>
+                                    <small class="form-help">Unassign ALL numbers from the selected ranges for this client</small>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="rangeUnassignCount">Maximum Count (Optional):</label>
+                                    <input type="number" id="rangeUnassignCount" name="count" min="1" 
+                                           placeholder="Leave blank to unassign all">
+                                    <small class="form-help">Maximum number of numbers to unassign from each range (oldest first)</small>
+                                </div>
+
+                                <div id="rangeUnassignSummary" class="selected-ranges-summary" style="display: none;">
+                                    <strong>Selected Ranges:</strong>
+                                    <div class="selected-ranges-list" id="rangeUnassignRangesList"></div>
+                                </div>
+
+                                <div class="confirmation-required" id="rangeUnassignConfirmation" style="display: none;">
+                                    ⚠️ This will unassign numbers from <span id="rangeUnassignRangeCount">0</span> ranges
+                                </div>
+
+                                <button type="submit" class="btn btn-danger" id="rangeUnassignButton">Unassign by Range</button>
+                            </form>
+                        </div>
+
+                        <div id="unassignResult" class="result-container" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Partial Assignment Confirmation Modal -->
+    <div id="partialAssignmentModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>⚠️ Partial Assignment Available</h3>
+            <p id="partialAssignmentMessage"></p>
+            <div class="modal-actions">
+                <button onclick="hidePartialAssignmentModal()" class="btn btn-secondary">Cancel</button>
+                <button onclick="confirmPartialAssignment()" class="btn btn-primary">Assign Available Numbers</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unassign Confirmation Modal -->
+    <div id="unassignConfirmModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>⚠️ Confirm Unassignment</h3>
+            <p id="unassignConfirmMessage"></p>
+            <div class="modal-actions">
+                <button onclick="hideUnassignConfirmModal()" class="btn btn-secondary">Cancel</button>
+                <button onclick="confirmUnassignment()" class="btn btn-danger">Yes, Unassign Numbers</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentRangeAvailability = {};
+        let pendingAssignment = null;
+        let selectedRanges = new Set();
+        let selectedReassignNumbers = new Set();
+        let selectedUnassignNumbers = new Set();
+        let selectedUnassignRanges = new Set();
+        let unassignType = 'bulk';
+        let pendingUnassignData = null;
+        let clientRangeCache = {};
+
+        // Load clients and ranges when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadClients();
+            loadReassignClients();
+            loadUnassignClients();
+            loadRangeAvailability();
+            setupRangeChangeHandler();
+            populateRangeCheckboxes();
+            populateUnassignRangeCheckboxes();
+            
+            // Update count summaries
+            updateCountSummary();
+            updateMultiRangeCountSummary();
+            updateReassignCountSummary();
+            updateBulkUnassignCountSummary();
+        });
+
+        // Tab management
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.style.display = 'none';
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab and activate button
+            document.getElementById(tabName).style.display = 'block';
+            event.target.classList.add('active');
+            
+            // Clear client range details when switching tabs
+            clearClientRangeDetails();
+        }
+
+        // Clear all client range details
+        function clearClientRangeDetails() {
+            document.querySelectorAll('.client-range-details').forEach(detail => {
+                detail.innerHTML = '';
+                detail.classList.remove('active');
+            });
+        }
+
+        // Unassign type management
+        function showUnassignType(type) {
+            unassignType = type;
+            
+            // Hide all unassign sections
+            document.querySelectorAll('.unassign-options-container').forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.unassign-type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected section and activate button
+            document.getElementById(type + '-unassign-section').style.display = 'block';
+            event.target.classList.add('active');
+            
+            // Reset pending data
+            pendingUnassignData = null;
+            
+            // Clear client range details
+            clearClientRangeDetails();
+        }
+
+        // Update count summary for standard assign
+        function updateCountSummary() {
+            const countInput = document.getElementById('count');
+            const summary = document.getElementById('countSummary');
+            const count = parseInt(countInput.value) || 0;
+            summary.textContent = count;
+        }
+
+        // Update count summary for multi-range
+        function updateMultiRangeCountSummary() {
+            const countInput = document.getElementById('multiRangeCount');
+            const summary = document.getElementById('multiRangeCountSummary');
+            const countPerRange = parseInt(countInput.value) || 0;
+            summary.textContent = countPerRange;
+            
+            // Update total count summary
+            updateTotalCountSummary();
+        }
+
+        // Update count summary for reassign
+        function updateReassignCountSummary() {
+            const summary = document.getElementById('reassignCountSummary');
+            summary.textContent = selectedReassignNumbers.size;
+            
+            // Update selected numbers count text
+            const countText = document.getElementById('selectedNumbersCount');
+            countText.textContent = selectedReassignNumbers.size;
+        }
+
+        // Update count summary for bulk unassign
+        function updateBulkUnassignCountSummary() {
+            const summary = document.getElementById('bulkUnassignCountSummary');
+            summary.textContent = selectedUnassignNumbers.size;
+            
+            // Update selected numbers count text
+            const countText = document.getElementById('bulkSelectedNumbersCount');
+            countText.textContent = selectedUnassignNumbers.size;
+        }
+
+        // Update total count summary
+        function updateTotalCountSummary() {
+            const countPerRange = parseInt(document.getElementById('multiRangeCount').value) || 0;
+            const selectedCount = selectedRanges.size;
+            const totalCount = countPerRange * selectedCount;
+            
+            const totalSummary = document.getElementById('totalCountSummary');
+            const totalNumbers = document.getElementById('totalNumbersCount');
+            const rangesCount = document.getElementById('selectedRangesCount');
+            const perRangeCount = document.getElementById('numbersPerRange');
+            const perRangeCount2 = document.getElementById('numbersPerRange2');
+            
+            if (selectedCount > 0 && countPerRange > 0) {
+                totalNumbers.textContent = totalCount;
+                rangesCount.textContent = selectedCount;
+                perRangeCount.textContent = countPerRange;
+                perRangeCount2.textContent = countPerRange;
+                totalSummary.style.display = 'block';
+            } else {
+                totalSummary.style.display = 'none';
+            }
+        }
+
+        // Populate range checkboxes for multi-range selection
+        function populateRangeCheckboxes() {
+            const checkboxGroup = document.getElementById('rangeCheckboxGroup');
+            checkboxGroup.innerHTML = '';
+
+            for (const [rangeName, info] of Object.entries(currentRangeAvailability)) {
+                if (info.available > 0) {
+                    const checkboxItem = document.createElement('div');
+                    checkboxItem.className = 'range-checkbox-item';
+                    const isSelected = selectedRanges.has(rangeName);
+                    
+                    checkboxItem.innerHTML = `
+                        <label>
+                            <input type="checkbox" name="range_checkbox" value="${rangeName}" 
+                                   ${isSelected ? 'checked' : ''}
+                                   onchange="updateRangeSelection('${rangeName}', this.checked)">
+                            <div class="range-checkbox-content">
+                                <div class="range-checkbox-name">${rangeName}</div>
+                                <div class="range-checkbox-info">${info.total} total numbers</div>
+                            </div>
+                            <div class="range-checkbox-count ${getAvailabilityClass(info.available)}">
+                                ${info.available} available
+                            </div>
+                        </label>
+                    `;
+                    
+                    // Make whole item clickable (optional enhancement)
+                    checkboxItem.addEventListener('click', function(e) {
+                        // Don't trigger if clicking on checkbox itself
+                        if (e.target.type === 'checkbox') return;
+                        
+                        const checkbox = this.querySelector('input[type="checkbox"]');
+                        checkbox.checked = !checkbox.checked;
+                        updateRangeSelection(rangeName, checkbox.checked);
+                    });
+                    
+                    checkboxGroup.appendChild(checkboxItem);
+                }
+            }
+
+            if (checkboxGroup.children.length === 0) {
+                checkboxGroup.innerHTML = '<div class="no-availability">No ranges available. Please upload numbers first.</div>';
+            }
+
+            updateSelectedRangesSummary();
+        }
+
+        // Populate range checkboxes for unassign by range
+        function populateUnassignRangeCheckboxes() {
+            const checkboxGroup = document.getElementById('rangeUnassignCheckboxGroup');
+            checkboxGroup.innerHTML = '';
+
+            for (const [rangeName, info] of Object.entries(currentRangeAvailability)) {
+                const checkboxItem = document.createElement('div');
+                checkboxItem.className = 'range-checkbox-item';
+                const isSelected = selectedUnassignRanges.has(rangeName);
+                
+                checkboxItem.innerHTML = `
+                    <label>
+                        <input type="checkbox" name="range_unassign_checkbox" value="${rangeName}" 
+                               ${isSelected ? 'checked' : ''}
+                               onchange="updateUnassignRangeSelection('${rangeName}', this.checked)">
+                        <div class="range-checkbox-content">
+                            <div class="range-checkbox-name">${rangeName}</div>
+                            <div class="range-checkbox-info">${info.total} total numbers, ${info.assigned} assigned</div>
+                        </div>
+                    </label>
+                `;
+                
+                checkboxItem.addEventListener('click', function(e) {
+                    if (e.target.type === 'checkbox') return;
+                    const checkbox = this.querySelector('input[type="checkbox"]');
+                    checkbox.checked = !checkbox.checked;
+                    updateUnassignRangeSelection(rangeName, checkbox.checked);
+                });
+                
+                checkboxGroup.appendChild(checkboxItem);
+            }
+
+            updateRangeUnassignSummary();
+        }
+
+        // Get availability class for styling
+        function getAvailabilityClass(available) {
+            if (available < 10) return 'low';
+            if (available < 50) return 'medium';
+            return 'high';
+        }
+
+        // Update range selection for multi-range
+        function updateRangeSelection(rangeName, isSelected) {
+            const checkboxItem = document.querySelector(`.range-checkbox-item input[value="${rangeName}"]`)?.closest('.range-checkbox-item');
+            
+            if (isSelected) {
+                selectedRanges.add(rangeName);
+                if (checkboxItem) checkboxItem.classList.add('selected');
+            } else {
+                selectedRanges.delete(rangeName);
+                if (checkboxItem) checkboxItem.classList.remove('selected');
+            }
+            
+            updateSelectedRangesSummary();
+            updateTotalCountSummary();
+            validateMultiRangeCount();
+        }
+
+        // Update range selection for unassign
+        function updateUnassignRangeSelection(rangeName, isSelected) {
+            const checkboxItem = document.querySelector(`.range-checkbox-item input[value="${rangeName}"]`)?.closest('.range-checkbox-item');
+            
+            if (isSelected) {
+                selectedUnassignRanges.add(rangeName);
+                if (checkboxItem) checkboxItem.classList.add('selected');
+            } else {
+                selectedUnassignRanges.delete(rangeName);
+                if (checkboxItem) checkboxItem.classList.remove('selected');
+            }
+            
+            updateRangeUnassignSummary();
+            updateRangeUnassignConfirmation();
+        }
+
+        // Update selected ranges summary for multi-range
+        function updateSelectedRangesSummary() {
+            const summary = document.getElementById('selectedRangesSummary');
+            const list = document.getElementById('selectedRangesList');
+            
+            if (selectedRanges.size > 0) {
+                list.innerHTML = '';
+                selectedRanges.forEach(rangeName => {
+                    const tag = document.createElement('span');
+                    tag.className = 'selected-range-tag';
+                    tag.textContent = rangeName;
+                    list.appendChild(tag);
+                });
+                summary.style.display = 'block';
+            } else {
+                summary.style.display = 'none';
+            }
+        }
+
+        // Update range unassign summary
+        function updateRangeUnassignSummary() {
+            const summary = document.getElementById('rangeUnassignSummary');
+            const list = document.getElementById('rangeUnassignRangesList');
+            
+            if (selectedUnassignRanges.size > 0) {
+                list.innerHTML = '';
+                selectedUnassignRanges.forEach(rangeName => {
+                    const tag = document.createElement('span');
+                    tag.className = 'selected-range-tag';
+                    tag.textContent = rangeName;
+                    list.appendChild(tag);
+                });
+                summary.style.display = 'block';
+            } else {
+                summary.style.display = 'none';
+            }
+        }
+
+        // Update range unassign confirmation
+        function updateRangeUnassignConfirmation() {
+            const confirmation = document.getElementById('rangeUnassignConfirmation');
+            const rangeCount = document.getElementById('rangeUnassignRangeCount');
+            
+            if (selectedUnassignRanges.size > 0) {
+                rangeCount.textContent = selectedUnassignRanges.size;
+                confirmation.style.display = 'block';
+            } else {
+                confirmation.style.display = 'none';
+            }
+        }
+
+        // Select all ranges for multi-range
+        function selectAllRanges() {
+            document.querySelectorAll('input[name="range_checkbox"]').forEach(checkbox => {
+                checkbox.checked = true;
+                updateRangeSelection(checkbox.value, true);
+            });
+        }
+
+        // Deselect all ranges for multi-range
+        function deselectAllRanges() {
+            document.querySelectorAll('input[name="range_checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+                updateRangeSelection(checkbox.value, false);
+            });
+        }
+
+        // Select all ranges for unassign
+        function selectAllUnassignRanges() {
+            document.querySelectorAll('input[name="range_unassign_checkbox"]').forEach(checkbox => {
+                checkbox.checked = true;
+                updateUnassignRangeSelection(checkbox.value, true);
+            });
+        }
+
+        // Deselect all ranges for unassign
+        function deselectAllUnassignRanges() {
+            document.querySelectorAll('input[name="range_unassign_checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+                updateUnassignRangeSelection(checkbox.value, false);
+            });
+        }
+
+        // Validate multi-range count
+        function validateMultiRangeCount() {
+            const countInput = document.getElementById('multiRangeCount');
+            const warning = document.getElementById('multiRangeWarning');
+            const button = document.getElementById('multiRangeButton');
+            const helpText = document.getElementById('multiRangeHelp');
+            
+            const countPerRange = parseInt(countInput.value) || 0;
+            updateMultiRangeCountSummary();
+            
+            if (selectedRanges.size === 0) {
+                warning.style.display = 'none';
+                helpText.textContent = 'Select ranges first to see availability';
+                helpText.style.color = '#666';
+                button.disabled = true;
+                return;
+            }
+            
+            // Calculate availability for each range
+            let insufficientRanges = [];
+            let totalAvailable = 0;
+            
+            selectedRanges.forEach(rangeName => {
+                if (currentRangeAvailability[rangeName]) {
+                    const available = currentRangeAvailability[rangeName].available;
+                    totalAvailable += Math.min(available, countPerRange);
+                    
+                    if (available < countPerRange) {
+                        insufficientRanges.push({
+                            range: rangeName,
+                            available: available,
+                            requested: countPerRange
+                        });
+                    }
+                }
+            });
+            
+            if (countPerRange > 0) {
+                if (insufficientRanges.length > 0) {
+                    const rangeNames = insufficientRanges.map(r => r.range).join(', ');
+                    warning.textContent = `Some ranges have insufficient numbers: ${rangeNames}`;
+                    warning.style.display = 'block';
+                    button.disabled = false; // Allow partial assignment
+                    helpText.textContent = `${totalAvailable} total numbers available across ${selectedRanges.size} ranges`;
+                    helpText.style.color = '#ffc107';
+                } else {
+                    warning.style.display = 'none';
+                    button.disabled = false;
+                    helpText.textContent = `All ${selectedRanges.size} ranges have sufficient numbers (${countPerRange} each)`;
+                    helpText.style.color = '#28a745';
+                }
+            } else {
+                warning.style.display = 'none';
+                button.disabled = true;
+                helpText.textContent = 'Enter how many numbers to assign from EACH selected range';
+                helpText.style.color = '#666';
+            }
+        }
+
+        // Helper function to fetch client info
+        async function fetchClientInfo(clientName) {
+            if (!clientName) return null;
+            
+            // Check cache first
+            if (clientRangeCache[clientName] && (Date.now() - clientRangeCache[clientName].timestamp < 30000)) {
+                return clientRangeCache[clientName].data;
+            }
+            
+            try {
+                const response = await fetch(`/api/client-numbers/${encodeURIComponent(clientName)}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    // Cache the result
+                    clientRangeCache[clientName] = {
+                        data: data,
+                        timestamp: Date.now()
+                    };
+                    return data;
+                }
+                return null;
+            } catch (error) {
+                console.error(`Error loading info for client ${clientName}:`, error);
+                return null;
+            }
+        }
+
+        // Show client range details
+        async function showClientRangeDetails(section, clientName) {
+            if (!clientName) {
+                clearClientRangeDetails();
+                return;
+            }
+            
+            const clientInfo = await fetchClientInfo(clientName);
+            if (!clientInfo || !clientInfo.range_summary) {
+                clearClientRangeDetails();
+                return;
+            }
+            
+            const detailsContainer = document.getElementById(`${section}ClientRangeDetails`);
+            if (!detailsContainer) return;
+            
+            const rangeCount = Object.keys(clientInfo.range_summary).length;
+            const totalNumbers = clientInfo.total_numbers || 0;
+            
+            let html = `<h4>📊 ${clientName}'s Assigned Numbers</h4>`;
+            html += `<p><strong>Total:</strong> ${totalNumbers} numbers in ${rangeCount} ranges</p>`;
+            
+            if (rangeCount > 0) {
+                html += `<ul>`;
+                for (const [rangeName, count] of Object.entries(clientInfo.range_summary)) {
+                    html += `
+                        <li>
+                            <span class="range-name">${rangeName}</span>
+                            <span class="range-count">${count} numbers</span>
+                        </li>
+                    `;
+                }
+                html += `</ul>`;
+            } else {
+                html += `<p>No numbers assigned yet.</p>`;
+            }
+            
+            detailsContainer.innerHTML = html;
+            detailsContainer.classList.add('active');
+        }
+
+        // Load available clients with their range info
+        async function loadClients() {
+            try {
+                const response = await fetch('/api/clients');
+                const clients = await response.json();
+                
+                const clientSelect = document.getElementById('client');
+                
+                // Clear existing options except the first one
+                while (clientSelect.options.length > 1) {
+                    clientSelect.remove(1);
+                }
+                
+                // Load all client info in parallel
+                const clientPromises = clients.map(client => fetchClientInfo(client));
+                const clientInfos = await Promise.all(clientPromises);
+                
+                // Add client options with their range info
+                clients.forEach((client, index) => {
+                    const clientInfo = clientInfos[index];
+                    const option = document.createElement('option');
+                    option.value = client;
+                    
+                    if (clientInfo && clientInfo.range_summary) {
+                        const rangeCount = Object.keys(clientInfo.range_summary).length;
+                        const totalNumbers = clientInfo.total_numbers || 0;
+                        option.textContent = `${client} (${totalNumbers} numbers in ${rangeCount} ranges)`;
+                    } else {
+                        option.textContent = client;
+                    }
+                    
+                    clientSelect.appendChild(option);
+                });
+
+                // If no clients, show message
+                if (clients.length === 0) {
+                    const option = document.createElement('option');
+                    option.value = '';
+                    option.textContent = 'No clients available - Create one first';
+                    option.disabled = true;
+                    clientSelect.appendChild(option);
+                }
+
+            } catch (error) {
+                console.error('Error loading clients:', error);
+                const clientSelect = document.getElementById('client');
+                const option = document.createElement('option');
+                option.value = '';
+                option.textContent = 'Error loading clients';
+                option.disabled = true;
+                clientSelect.appendChild(option);
+            }
+        }
+
+        // Load clients for reassign form with range info
+        async function loadReassignClients() {
+            try {
+                const response = await fetch('/api/clients');
+                const clients = await response.json();
+                
+                const sourceSelect = document.getElementById('sourceClient');
+                const targetSelect = document.getElementById('targetClient');
+                const multiRangeClient = document.getElementById('multiRangeClient');
+                
+                // Load all client info in parallel
+                const clientPromises = clients.map(client => fetchClientInfo(client));
+                const clientInfos = await Promise.all(clientPromises);
+                
+                // Clear and populate all client selects
+                [sourceSelect, targetSelect, multiRangeClient].forEach(select => {
+                    while (select.options.length > 1) {
+                        select.remove(1);
+                    }
+                    
+                    clients.forEach((client, index) => {
+                        const clientInfo = clientInfos[index];
+                        const option = document.createElement('option');
+                        option.value = client;
+                        
+                        if (clientInfo && clientInfo.range_summary) {
+                            const rangeCount = Object.keys(clientInfo.range_summary).length;
+                            const totalNumbers = clientInfo.total_numbers || 0;
+                            option.textContent = `${client} (${totalNumbers} numbers in ${rangeCount} ranges)`;
+                        } else {
+                            option.textContent = client;
+                        }
+                        
+                        select.appendChild(option);
+                    });
+
+                    // If no clients, show message
+                    if (clients.length === 0) {
+                        const option = document.createElement('option');
+                        option.value = '';
+                        option.textContent = 'No clients available - Create one first';
+                        option.disabled = true;
+                        select.appendChild(option);
+                    }
+                });
+                
+            } catch (error) {
+                console.error('Error loading clients:', error);
+            }
+        }
+
+        // Load clients for unassign forms with range info
+        async function loadUnassignClients() {
+            try {
+                const response = await fetch('/api/clients');
+                const clients = await response.json();
+                
+                const bulkUnassignClient = document.getElementById('bulkUnassignClient');
+                const clientUnassignSelect = document.getElementById('clientUnassignSelect');
+                const rangeUnassignClient = document.getElementById('rangeUnassignClient');
+                
+                // Load all client info in parallel
+                const clientPromises = clients.map(client => fetchClientInfo(client));
+                const clientInfos = await Promise.all(clientPromises);
+                
+                // Clear and populate all client selects
+                [bulkUnassignClient, clientUnassignSelect, rangeUnassignClient].forEach(select => {
+                    while (select.options.length > 1) {
+                        select.remove(1);
+                    }
+                    
+                    clients.forEach((client, index) => {
+                        const clientInfo = clientInfos[index];
+                        const option = document.createElement('option');
+                        option.value = client;
+                        
+                        if (clientInfo && clientInfo.range_summary) {
+                            const rangeCount = Object.keys(clientInfo.range_summary).length;
+                            const totalNumbers = clientInfo.total_numbers || 0;
+                            option.textContent = `${client} (${totalNumbers} numbers in ${rangeCount} ranges)`;
+                        } else {
+                            option.textContent = client;
+                        }
+                        
+                        select.appendChild(option);
+                    });
+
+                    // If no clients, show message
+                    if (clients.length === 0) {
+                        const option = document.createElement('option');
+                        option.value = '';
+                        option.textContent = 'No clients available - Create one first';
+                        option.disabled = true;
+                        select.appendChild(option);
+                    }
+                });
+                
+            } catch (error) {
+                console.error('Error loading clients:', error);
+            }
+        }
+
+        // Load range availability
+        async function loadRangeAvailability() {
+            try {
+                const response = await fetch('/api/range-availability');
+                currentRangeAvailability = await response.json();
+                updateAvailabilityDisplay();
+                populateRangeCheckboxes();
+                populateUnassignRangeCheckboxes();
+            } catch (error) {
+                console.error('Error loading range availability:', error);
+            }
+        }
+
+        // Update the availability display
+        function updateAvailabilityDisplay() {
+            const grid = document.getElementById('availabilityGrid');
+            grid.innerHTML = '';
+
+            for (const [rangeName, info] of Object.entries(currentRangeAvailability)) {
+                if (info.available > 0) {
+                    const availabilityItem = document.createElement('div');
+                    availabilityItem.className = 'availability-item';
+                    availabilityItem.innerHTML = `
+                        <div class="range-name">${rangeName}</div>
+                        <div class="availability-count ${getAvailabilityClass(info.available)}">
+                            ${info.available} available
+                        </div>
+                        <div class="total-count">${info.total} total</div>
+                    `;
+                    grid.appendChild(availabilityItem);
+                }
+            }
+
+            if (grid.children.length === 0) {
+                grid.innerHTML = '<div class="no-availability">No numbers available. Please upload numbers first.</div>';
+            }
+        }
+
+        // Load numbers for a specific client for reassign
+        async function loadClientNumbers(clientName, type) {
+            if (!clientName) {
+                document.getElementById('clientNumbersContainer').innerHTML = '<p>Select a source client to see their numbers</p>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/client-numbers/${encodeURIComponent(clientName)}`);
+                const data = await response.json();
+                
+                const container = document.getElementById('clientNumbersContainer');
+                
+                if (data.total_numbers === 0) {
+                    container.innerHTML = `<p>No numbers found for client "${clientName}"</p>`;
+                    return;
+                }
+                
+                let html = `<h4>Numbers for ${clientName} (${data.total_numbers} total):</h4>`;
+                
+                for (const [rangeName, numbers] of Object.entries(data.numbers_by_range)) {
+                    html += `
+                        <div class="range-numbers-group">
+                            <div class="range-numbers-header">
+                                <div>
+                                    <div class="range-numbers-title">${rangeName}</div>
+                                    <div class="range-numbers-count">${numbers.length} numbers</div>
+                                </div>
+                            </div>
+                            <div class="range-numbers-actions">
+                                <button type="button" class="btn btn-success" onclick="selectAllInRange('${rangeName}')">Select All</button>
+                                <button type="button" class="btn btn-warning" onclick="deselectAllInRange('${rangeName}')">Deselect All</button>
+                            </div>
+                            <div class="number-checkbox-grid">
+                    `;
+                    
+                    numbers.forEach(num => {
+                        const isChecked = selectedReassignNumbers.has(JSON.stringify({number: num.number, range: rangeName}));
+                        html += `
+                            <div class="number-checkbox-item">
+                                <label>
+                                    <input type="checkbox" name="reassign_number" 
+                                           value='${JSON.stringify({number: num.number, range: rangeName})}'
+                                           data-local="${num.local_number}" 
+                                           ${isChecked ? 'checked' : ''}
+                                           onchange="updateReassignSelection(this)">
+                                    ${num.local_number}
+                                    <span class="number-date">(${num.date_added})</span>
+                                </label>
+                            </div>
+                        `;
+                    });
+                    
+                    html += `</div></div>`;
+                }
+                
+                container.innerHTML = html;
+                updateReassignCountSummary();
+                
+            } catch (error) {
+                console.error('Error loading client numbers:', error);
+                document.getElementById('clientNumbersContainer').innerHTML = '<p>Error loading numbers</p>';
+            }
+        }
+
+        // Load numbers for a specific client for unassign
+        async function loadClientNumbersForUnassign(clientName) {
+            if (!clientName) {
+                document.getElementById('bulkUnassignContainer').innerHTML = '<p>Select a client to see their numbers</p>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/client-numbers/${encodeURIComponent(clientName)}`);
+                const data = await response.json();
+                
+                const container = document.getElementById('bulkUnassignContainer');
+                
+                if (data.total_numbers === 0) {
+                    container.innerHTML = `<p>No numbers found for client "${clientName}"</p>`;
+                    
+                    // Also update client unassign confirmation
+                    document.getElementById('clientUnassignTotal').textContent = '0';
+                    document.getElementById('clientUnassignName').textContent = clientName;
+                    document.getElementById('clientUnassignConfirmation').style.display = 'none';
+                    return;
+                }
+                
+                let html = `<h4>Numbers for ${clientName} (${data.total_numbers} total):</h4>
+                            <div class="bulk-unassign-grid">`;
+                
+                let totalCount = 0;
+                for (const [rangeName, numbers] of Object.entries(data.numbers_by_range)) {
+                    numbers.forEach(num => {
+                        const isChecked = selectedUnassignNumbers.has(JSON.stringify({number: num.number, range: rangeName}));
+                        html += `
+                            <div class="bulk-unassign-item">
+                                <label>
+                                    <input type="checkbox" name="bulk_unassign_number" 
+                                           value='${JSON.stringify({number: num.number, range: rangeName})}'
+                                           data-local="${num.local_number}"
+                                           ${isChecked ? 'checked' : ''}
+                                           onchange="updateBulkUnassignSelection(this)">
+                                    ${num.local_number}
+                                </label>
+                            </div>
+                        `;
+                        totalCount++;
+                    });
+                }
+                
+                html += `</div>`;
+                container.innerHTML = html;
+                
+                // Update bulk unassign count summary
+                updateBulkUnassignCountSummary();
+                
+                // Update client unassign confirmation
+                document.getElementById('clientUnassignTotal').textContent = totalCount;
+                document.getElementById('clientUnassignName').textContent = clientName;
+                document.getElementById('clientUnassignConfirmation').style.display = totalCount > 0 ? 'block' : 'none';
+                
+            } catch (error) {
+                console.error('Error loading client numbers:', error);
+                document.getElementById('bulkUnassignContainer').innerHTML = '<p>Error loading numbers</p>';
+            }
+        }
+
+        // Update reassign selection
+        function updateReassignSelection(checkbox) {
+            const numberData = JSON.parse(checkbox.value);
+            
+            if (checkbox.checked) {
+                selectedReassignNumbers.add(checkbox.value);
+            } else {
+                selectedReassignNumbers.delete(checkbox.value);
+            }
+            
+            updateReassignCountSummary();
+        }
+
+        // Update bulk unassign selection
+        function updateBulkUnassignSelection(checkbox) {
+            if (checkbox.checked) {
+                selectedUnassignNumbers.add(checkbox.value);
+            } else {
+                selectedUnassignNumbers.delete(checkbox.value);
+            }
+            
+            updateBulkUnassignCountSummary();
+        }
+
+        // Select all numbers in a range for reassign
+        function selectAllInRange(rangeName) {
+            const checkboxes = document.querySelectorAll(`input[name="reassign_number"][value*="${rangeName}"]`);
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = true;
+                selectedReassignNumbers.add(checkbox.value);
+            });
+            updateReassignCountSummary();
+        }
+
+        // Deselect all numbers in a range for reassign
+        function deselectAllInRange(rangeName) {
+            const checkboxes = document.querySelectorAll(`input[name="reassign_number"][value*="${rangeName}"]`);
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = false;
+                selectedReassignNumbers.delete(checkbox.value);
+            });
+            updateReassignCountSummary();
+        }
+
+        // Setup range change handler
+        function setupRangeChangeHandler() {
+            document.getElementById('range').addEventListener('change', function() {
+                updateRangeHelpText();
+                validateCount();
+            });
+
+            // Add event listeners for count inputs
+            document.getElementById('count').addEventListener('input', updateCountSummary);
+            document.getElementById('multiRangeCount').addEventListener('input', function() {
+                validateMultiRangeCount();
+                updateTotalCountSummary();
+            });
+        }
+
+        // Update range help text based on selection
+        function updateRangeHelpText() {
+            const rangeSelect = document.getElementById('range');
+            const selectedOption = rangeSelect.options[rangeSelect.selectedIndex];
+            const rangeHelp = document.getElementById('rangeHelp');
+            
+            if (selectedOption.value) {
+                const available = parseInt(selectedOption.getAttribute('data-available') || 0);
+                rangeHelp.textContent = `${available} numbers available in this range`;
+                rangeHelp.style.color = available > 0 ? '#28a745' : '#dc3545';
+            } else {
+                rangeHelp.textContent = 'Select a range to see available numbers';
+                rangeHelp.style.color = '#666';
+            }
+        }
+
+        // Validate count against available numbers
+        function validateCount() {
+            const rangeSelect = document.getElementById('range');
+            const countInput = document.getElementById('count');
+            const countWarning = document.getElementById('countWarning');
+            const assignButton = document.getElementById('assignButton');
+            
+            const selectedOption = rangeSelect.options[rangeSelect.selectedIndex];
+            const available = parseInt(selectedOption.getAttribute('data-available') || 0);
+            const requestedCount = parseInt(countInput.value) || 0;
+            
+            updateCountSummary();
+            
+            if (selectedOption.value && requestedCount > 0) {
+                if (requestedCount > available) {
+                    countWarning.textContent = `Only ${available} numbers available in this range`;
+                    countWarning.style.display = 'block';
+                    assignButton.disabled = false; // Allow submission for partial assignment
+                } else {
+                    countWarning.style.display = 'none';
+                    assignButton.disabled = false;
+                }
+            } else {
+                countWarning.style.display = 'none';
+                assignButton.disabled = !selectedOption.value || requestedCount <= 0;
+            }
+        }
+
+        // Form submission handler for standard assign
+        document.getElementById('assignForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const rangeSelect = document.getElementById('range');
+            const selectedOption = rangeSelect.options[rangeSelect.selectedIndex];
+            const available = parseInt(selectedOption.getAttribute('data-available') || 0);
+            const requestedCount = parseInt(formData.get('count'));
+            
+            // Check if partial assignment is needed
+            if (requestedCount > available) {
+                showPartialAssignmentModal(requestedCount, available);
+                pendingAssignment = formData;
+            } else {
+                await processAssignment(formData);
+            }
+        });
+
+        // Show partial assignment confirmation modal
+        function showPartialAssignmentModal(requested, available) {
+            const modal = document.getElementById('partialAssignmentModal');
+            const message = document.getElementById('partialAssignmentMessage');
+            
+            message.textContent = 
+                `You requested ${requested} numbers, but only ${available} are available in this range. ` +
+                `Do you want to assign the available ${available} numbers?`;
+            
+            modal.style.display = 'flex';
+        }
+
+        // Hide partial assignment modal
+        function hidePartialAssignmentModal() {
+            document.getElementById('partialAssignmentModal').style.display = 'none';
+            pendingAssignment = null;
+        }
+
+        // Confirm partial assignment
+        async function confirmPartialAssignment() {
+            if (pendingAssignment) {
+                await processAssignment(pendingAssignment);
+                hidePartialAssignmentModal();
+            }
+        }
+
+        // Process the assignment
+        async function processAssignment(formData) {
+            const submitBtn = document.getElementById('assignButton');
+            const originalText = submitBtn.textContent;
+            
+            submitBtn.textContent = 'Assigning...';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('/assign', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                displayAssignResult(result);
+                
+            } catch (error) {
+                alert('Request failed: ' + error);
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Display assignment result
+        function displayAssignResult(result) {
+            const resultDiv = document.getElementById('result');
+            
+            if (result.success) {
+                let partialInfo = '';
+                if (result.partial_assignment) {
+                    partialInfo = `
+                        <div class="partial-assignment-warning">
+                            <p><strong>Note:</strong> Only ${result.assigned_count} numbers were assigned (${result.available_count} available out of requested ${result.requested_count})</p>
+                        </div>
+                    `;
+                }
+
+                resultDiv.innerHTML = `
+                    <div class="success-message">
+                        <h3>✅ ${result.message}</h3>
+                        <div class="assigned-info">
+                            <p><strong>Client:</strong> ${result.client}</p>
+                            <p><strong>Range:</strong> ${result.range}</p>
+                            <p><strong>Assigned:</strong> ${result.assigned_count} numbers</p>
+                        </div>
+                        ${partialInfo}
+                        <div class="local-numbers-preview">
+                            <h4>Local Numbers:</h4>
+                            <textarea readonly class="numbers-textarea">${result.local_numbers.join('\n')}</textarea>
+                        </div>
+                        <div class="action-buttons">
+                            <button onclick="downloadFile('${result.export_file}')" class="btn btn-secondary">
+                                📄 Download TXT
+                            </button>
+                            <button onclick="copyToClipboard()" class="btn btn-secondary">
+                                📋 Copy Numbers
+                            </button>
+                            <button onclick="goToDashboard()" class="btn btn-primary">
+                                ← Back to Dashboard
+                            </button>
+                            <button onclick="assignMoreNumbers()" class="btn btn-secondary">
+                                ➕ Assign More Numbers
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                // Store numbers for copy function
+                window.localNumbers = result.local_numbers;
+                
+                // Refresh the ranges and availability
+                loadRangeAvailability();
+                loadClients();
+                loadReassignClients();
+                loadUnassignClients();
+                
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="error-message">
+                        <h3>❌ Error</h3>
+                        <p>${result.message}</p>
+                        <div class="action-buttons">
+                            <button onclick="retryForm()" class="btn btn-primary">Try Again</button>
+                            <button onclick="goToClients()" class="btn btn-secondary">Manage Clients</button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Reassign form submission
+        document.getElementById('reassignForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const selectedNumbers = Array.from(selectedReassignNumbers).map(str => JSON.parse(str));
+            
+            if (selectedNumbers.length === 0) {
+                alert('Please select at least one number to reassign');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('reassignButton');
+            const originalText = submitBtn.textContent;
+            
+            submitBtn.textContent = 'Reassigning...';
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/reassign-numbers', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        source_client: formData.get('source_client'),
+                        target_client: formData.get('target_client'),
+                        numbers: selectedNumbers
+                    })
+                });
+                
+                const result = await response.json();
+                displayReassignResult(result);
+                
+            } catch (error) {
+                alert('Request failed: ' + error);
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Display reassign result
+        function displayReassignResult(result) {
+            const resultDiv = document.getElementById('reassignResult');
+            
+            if (result.success) {
+                resultDiv.innerHTML = `
+                    <div class="success-message">
+                        <h3>✅ ${result.message}</h3>
+                        <div class="assigned-info">
+                            <p><strong>From:</strong> ${result.source_client}</p>
+                            <p><strong>To:</strong> ${result.target_client}</p>
+                            <p><strong>Reassigned:</strong> ${result.reassigned_count} numbers</p>
+                        </div>
+                        <div class="local-numbers-preview">
+                            <h4>Reassigned Numbers:</h4>
+                            <textarea readonly class="numbers-textarea">${result.local_numbers.join('\n')}</textarea>
+                        </div>
+                        <div class="action-buttons">
+                            <button onclick="downloadFile('${result.export_file}')" class="btn btn-secondary">
+                                📄 Download TXT
+                            </button>
+                            <button onclick="copyToClipboard()" class="btn btn-secondary">
+                                📋 Copy Numbers
+                            </button>
+                            <button onclick="resetReassignForm()" class="btn btn-primary">
+                                🔄 Reassign More
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                window.localNumbers = result.local_numbers;
+                
+                // Refresh client data
+                loadClients();
+                loadReassignClients();
+                loadUnassignClients();
+                
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="error-message">
+                        <h3>❌ Error</h3>
+                        <p>${result.message}</p>
+                        <button onclick="resetReassignForm()" class="btn btn-primary">Try Again</button>
+                    </div>
+                `;
+            }
+            
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Multi-range form submission
+        document.getElementById('multiRangeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const selectedRangesArray = Array.from(selectedRanges);
+            
+            if (selectedRangesArray.length === 0) {
+                alert('Please select at least one range');
+                return;
+            }
+            
+            // Add ranges to form data
+            formData.append('ranges', selectedRangesArray.join('\n'));
+            
+            const submitBtn = document.getElementById('multiRangeButton');
+            const originalText = submitBtn.textContent;
+            
+            submitBtn.textContent = 'Assigning...';
+            submitBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/multi-range-assign', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                displayMultiRangeResult(result);
+                
+            } catch (error) {
+                alert('Request failed: ' + error);
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Display multi-range result
+        function displayMultiRangeResult(result) {
+            const resultDiv = document.getElementById('multiRangeResult');
+            
+            if (result.success) {
+                let rangeSummary = '';
+                for (const [rangeName, count] of Object.entries(result.range_summary)) {
+                    const requested = result.requested_per_range;
+                    const status = count === requested ? '✅' : '⚠️';
+                    rangeSummary += `<li>${status} ${rangeName}: ${count} numbers ${count < requested ? `(out of ${requested} requested)` : ''}</li>`;
+                }
+                
+                // Show insufficient ranges if any
+                let insufficientInfo = '';
+                if (result.partial_assignment && result.insufficient_ranges) {
+                    insufficientInfo = '<div class="partial-assignment-warning"><h4>⚠️ Partial Assignments:</h4><ul>';
+                    result.insufficient_ranges.forEach(info => {
+                        if (info.assigned === 0) {
+                            insufficientInfo += `<li>${info.range}: No numbers available (0 out of ${info.requested})</li>`;
+                        } else {
+                            insufficientInfo += `<li>${info.range}: Only ${info.assigned} available (out of ${info.requested} requested)</li>`;
+                        }
+                    });
+                    insufficientInfo += '</ul></div>';
+                }
+                
+                resultDiv.innerHTML = `
+                    <div class="success-message">
+                        <h3>✅ ${result.message}</h3>
+                        <div class="assigned-info">
+                            <p><strong>Client:</strong> ${result.client}</p>
+                            <p><strong>Ranges with numbers:</strong> ${result.ranges_with_numbers.length} ranges</p>
+                            <p><strong>Requested per range:</strong> ${result.requested_per_range} numbers</p>
+                            <p><strong>Total Assigned:</strong> ${result.assigned_count} numbers</p>
+                        </div>
+                        <div class="range-breakdown">
+                            <h4>Breakdown by Range:</h4>
+                            <ul>${rangeSummary}</ul>
+                        </div>
+                        ${insufficientInfo}
+                        <div class="local-numbers-preview">
+                            <h4>Local Numbers:</h4>
+                            <textarea readonly class="numbers-textarea">${result.local_numbers.join('\n')}</textarea>
+                        </div>
+                        <div class="action-buttons">
+                            <button onclick="downloadFile('${result.export_file}')" class="btn btn-secondary">
+                                📄 Download TXT
+                            </button>
+                            <button onclick="copyToClipboard()" class="btn btn-secondary">
+                                📋 Copy Numbers
+                            </button>
+                            <button onclick="resetMultiRangeForm()" class="btn btn-primary">
+                                🎯 Assign More
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                window.localNumbers = result.local_numbers;
+                
+                // Refresh client data
+                loadClients();
+                loadReassignClients();
+                loadUnassignClients();
+                
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="error-message">
+                        <h3>❌ Error</h3>
+                        <p>${result.message}</p>
+                        <button onclick="resetMultiRangeForm()" class="btn btn-primary">Try Again</button>
+                    </div>
+                `;
+            }
+            
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Bulk unassign form submission
+        document.getElementById('bulkUnassignForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const selectedNumbers = Array.from(selectedUnassignNumbers).map(str => JSON.parse(str));
+            
+            if (selectedNumbers.length === 0) {
+                alert('Please select at least one number to unassign');
+                return;
+            }
+            
+            // Show confirmation modal
+            showUnassignConfirmModal('bulk', selectedNumbers.length);
+            pendingUnassignData = {
+                type: 'bulk',
+                data: {
+                    client: formData.get('client'),
+                    numbers: selectedNumbers
+                }
+            };
+        });
+
+        // Client unassign form submission
+        document.getElementById('clientUnassignForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const client = formData.get('client');
+            const ranges = formData.get('ranges');
+            const count = formData.get('count');
+            
+            if (!client) {
+                alert('Please select a client');
+                return;
+            }
+            
+            // Show confirmation modal
+            showUnassignConfirmModal('client', null);
+            pendingUnassignData = {
+                type: 'client',
+                data: {
+                    client: client,
+                    ranges: ranges,
+                    count: count
+                }
+            };
+        });
+
+        // Range unassign form submission
+        document.getElementById('rangeUnassignForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const client = formData.get('client');
+            const count = formData.get('count');
+            const selectedRangesArray = Array.from(selectedUnassignRanges);
+            
+            if (!client) {
+                alert('Please select a client');
+                return;
+            }
+            
+            if (selectedRangesArray.length === 0) {
+                alert('Please select at least one range');
+                return;
+            }
+            
+            // Show confirmation modal
+            showUnassignConfirmModal('range', null);
+            pendingUnassignData = {
+                type: 'range',
+                data: {
+                    client: client,
+                    ranges: selectedRangesArray.join('\n'),
+                    count: count
+                }
+            };
+        });
+
+        // Show unassign confirmation modal
+        function showUnassignConfirmModal(type, count) {
+            const modal = document.getElementById('unassignConfirmModal');
+            const message = document.getElementById('unassignConfirmMessage');
+            
+            let confirmMessage = '';
+            if (type === 'bulk') {
+                confirmMessage = `Are you sure you want to unassign ${count} selected numbers? These numbers will be returned to the available pool.`;
+            } else if (type === 'client') {
+                const clientName = document.getElementById('clientUnassignSelect').value;
+                confirmMessage = `Are you sure you want to unassign numbers from client "${clientName}"?`;
+            } else if (type === 'range') {
+                const clientName = document.getElementById('rangeUnassignClient').value;
+                const rangeCount = selectedUnassignRanges.size;
+                confirmMessage = `Are you sure you want to unassign numbers from ${rangeCount} ranges for client "${clientName}"?`;
+            }
+            
+            message.textContent = confirmMessage + '\n\nThis action cannot be undone!';
+            modal.style.display = 'flex';
+        }
+
+        // Hide unassign confirmation modal
+        function hideUnassignConfirmModal() {
+            document.getElementById('unassignConfirmModal').style.display = 'none';
+            pendingUnassignData = null;
+        }
+
+        // Confirm unassignment
+        async function confirmUnassignment() {
+            if (!pendingUnassignData) {
+                hideUnassignConfirmModal();
+                return;
+            }
+            
+            const { type, data } = pendingUnassignData;
+            const submitBtn = document.getElementById(`${type}UnassignButton`);
+            const originalText = submitBtn ? submitBtn.textContent : 'Unassign';
+            
+            if (submitBtn) {
+                submitBtn.textContent = 'Unassigning...';
+                submitBtn.disabled = true;
+            }
+            
+            try {
+                let response;
+                
+                if (type === 'bulk') {
+                    // Bulk unassign
+                    response = await fetch('/bulk-unassign', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            client: data.client,
+                            numbers: data.numbers
+                        })
+                    });
+                } else {
+                    // Regular unassign (by client or range)
+                    const formData = new FormData();
+                    formData.append('client', data.client);
+                    if (data.ranges) formData.append('ranges', data.ranges);
+                    if (data.count) formData.append('count', data.count);
+                    
+                    response = await fetch('/unassign-numbers', {
+                        method: 'POST',
+                        body: formData
+                    });
+                }
+                
+                const result = await response.json();
+                displayUnassignResult(result);
+                
+            } catch (error) {
+                alert('Request failed: ' + error);
+            } finally {
+                if (submitBtn) {
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                }
+                hideUnassignConfirmModal();
+            }
+        }
+
+        // Display unassign result
+        function displayUnassignResult(result) {
+            const resultDiv = document.getElementById('unassignResult');
+            
+            if (result.success) {
+                let rangeSummary = '';
+                if (result.range_summary) {
+                    for (const [rangeName, count] of Object.entries(result.range_summary)) {
+                        rangeSummary += `<li>${rangeName}: ${count} numbers</li>`;
+                    }
+                }
+                
+                resultDiv.innerHTML = `
+                    <div class="success-message">
+                        <h3>✅ ${result.message}</h3>
+                        <div class="assigned-info">
+                            <p><strong>Client:</strong> ${result.client}</p>
+                            <p><strong>Unassigned:</strong> ${result.unassigned_count} numbers</p>
+                            ${result.range_count ? `<p><strong>Ranges:</strong> ${result.range_count} ranges affected</p>` : ''}
+                        </div>
+                        ${rangeSummary ? `
+                        <div class="range-breakdown">
+                            <h4>Breakdown by Range:</h4>
+                            <ul>${rangeSummary}</ul>
+                        </div>
+                        ` : ''}
+                        <div class="local-numbers-preview">
+                            <h4>Unassigned Numbers:</h4>
+                            <textarea readonly class="numbers-textarea">${result.local_numbers.join('\n')}</textarea>
+                        </div>
+                        <div class="action-buttons">
+                            <button onclick="downloadFile('${result.export_file}')" class="btn btn-secondary">
+                                📄 Download TXT
+                            </button>
+                            <button onclick="copyToClipboard()" class="btn btn-secondary">
+                                📋 Copy Numbers
+                            </button>
+                            <button onclick="resetUnassignForm()" class="btn btn-primary">
+                                🔄 Unassign More
+                            </button>
+                            <button onclick="goToDashboard()" class="btn btn-secondary">
+                                ← Back to Dashboard
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                window.localNumbers = result.local_numbers;
+                
+                // Refresh the ranges and availability
+                loadRangeAvailability();
+                loadClients();
+                loadReassignClients();
+                loadUnassignClients();
+                
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="error-message">
+                        <h3>❌ Error</h3>
+                        <p>${result.message}</p>
+                        <button onclick="resetUnassignForm()" class="btn btn-primary">Try Again</button>
+                    </div>
+                `;
+            }
+            
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Reset unassign form
+        function resetUnassignForm() {
+            document.getElementById('unassignResult').style.display = 'none';
+            
+            // Reset all unassign forms
+            document.getElementById('bulkUnassignForm').reset();
+            document.getElementById('clientUnassignForm').reset();
+            document.getElementById('rangeUnassignForm').reset();
+            
+            // Clear selections
+            selectedUnassignNumbers.clear();
+            selectedUnassignRanges.clear();
+            
+            // Reset displays
+            document.getElementById('bulkUnassignContainer').innerHTML = '<p>Select a client to see their numbers</p>';
+            document.getElementById('clientUnassignConfirmation').style.display = 'none';
+            document.getElementById('rangeUnassignConfirmation').style.display = 'none';
+            
+            // Update counts
+            updateBulkUnassignCountSummary();
+            updateRangeUnassignSummary();
+            
+            // Show default unassign type
+            showUnassignType('bulk');
+            
+            // Clear client range details
+            clearClientRangeDetails();
+        }
+
+        // Utility functions
+        function downloadFile(filename) {
+            window.open('/download/' + filename, '_blank');
+        }
+
+        function copyToClipboard() {
+            const text = window.localNumbers.join('\n');
+            navigator.clipboard.writeText(text)
+                .then(() => alert('Numbers copied to clipboard!'))
+                .catch(() => alert('Copy failed. Please copy manually from the text area.'));
+        }
+
+        function goToDashboard() {
+            window.location.href = '/';
+        }
+
+        function goToClients() {
+            window.location.href = '/clients';
+        }
+
+        function assignMoreNumbers() {
+            document.getElementById('result').style.display = 'none';
+            document.getElementById('assignForm').reset();
+            updateRangeHelpText();
+            validateCount();
+            updateCountSummary();
+        }
+
+        function retryForm() {
+            document.getElementById('result').style.display = 'none';
+        }
+
+        // Reset forms
+        function resetReassignForm() {
+            document.getElementById('reassignResult').style.display = 'none';
+            document.getElementById('reassignForm').reset();
+            document.getElementById('clientNumbersContainer').innerHTML = '<p>Select a source client to see their numbers</p>';
+            selectedReassignNumbers.clear();
+            updateReassignCountSummary();
+            clearClientRangeDetails();
+        }
+
+        function resetMultiRangeForm() {
+            document.getElementById('multiRangeResult').style.display = 'none';
+            document.getElementById('multiRangeForm').reset();
+            // Clear multi-select
+            selectedRanges.clear();
+            populateRangeCheckboxes();
+            updateSelectedRangesSummary();
+            validateMultiRangeCount();
+            clearClientRangeDetails();
+        }
+
+        // Close modals when clicking outside
+        document.getElementById('partialAssignmentModal').addEventListener('click', (e) => {
+            if (e.target.id === 'partialAssignmentModal') {
+                hidePartialAssignmentModal();
+            }
+        });
+
+        document.getElementById('unassignConfirmModal').addEventListener('click', (e) => {
+            if (e.target.id === 'unassignConfirmModal') {
+                hideUnassignConfirmModal();
+            }
+        });
+    </script>
+</body>
+</html>

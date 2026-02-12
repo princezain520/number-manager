@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Bootstrap Icons CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 15px 0;
+            }
+            
+            header h1 {
+                font-size: 1.5em;
+                text-align: center;
+                margin-bottom: 15px;
+            }
+            
+            nav {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .nav-link {
+                padding: 12px 15px;
+                text-align: center;
+                font-size: 14px;
+                border-radius: 6px;
+                margin: 2px 0;
+                background: #f8f9fa;
+            }
+            
+            .nav-link.active {
+                background: #007bff;
+                color: white;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .stat-card {
+                padding: 20px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                padding: 12px 20px;
+                font-size: 16px;
+                width: 100%;
+                margin: 5px 0;
+            }
+            
+            .sections-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .dashboard-section {
+                padding: 15px;
+            }
+            
+            .client-list, .range-list {
+                max-height: 300px;
+                overflow-y: auto;
+            }
+            
+            .client-item, .range-item {
+                padding: 12px;
+            }
+            
+            /* Alert styles for mobile */
+            .alert {
+                padding: 12px;
+                margin-bottom: 15px;
+                font-size: 14px;
+            }
+            
+            /* Mobile-specific download buttons */
+            .download-buttons {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .download-btn {
+                font-size: 12px;
+                padding: 8px 12px;
+            }
+        }
+
+        /* Desktop Styles */
+        @media (min-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .sections-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .download-buttons {
+                display: flex;
+                gap: 5px;
+            }
+        }
+
+        /* Base Styles */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .nav-link {
+            padding: 10px 15px;
+            text-decoration: none;
+            color: #333;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .nav-link.active {
+            background: #007bff;
+            color: white;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card.warning {
+            border: 2px solid #ffc107;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 193, 7, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0); }
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #007bff;
+        }
+        
+        .stat-card.warning .stat-number {
+            color: #dc3545;
+        }
+        
+        .stat-card.success .stat-number {
+            color: #28a745;
+        }
+        
+        .quick-actions {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #007bff;
+            color: #007bff;
+        }
+        
+        .btn-outline-warning {
+            background: transparent;
+            border: 1px solid #ffc107;
+            color: #ffc107;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .sections-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        
+        .dashboard-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .dashboard-section.full-width {
+            grid-column: 1 / -1;
+        }
+        
+        .client-list, .range-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .client-item, .range-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .range-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .range-progress {
+            margin: 10px 0;
+        }
+        
+        .progress-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: #28a745;
+            height: 100%;
+            transition: width 0.3s;
+        }
+        
+        .range-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        /* Alert styles */
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .alert-warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        /* Badge styles */
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        .bg-success {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .bg-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .bg-warning {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        
+        .activity-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-info {
+            flex: 1;
+        }
+        
+        .activity-number {
+            font-weight: bold;
+        }
+        
+        .activity-date {
+            font-size: 0.8em;
+            color: #6c757d;
+        }
+        
+        /* Download notification */
+        .download-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            max-width: 350px;
+        }
+        
+        .download-progress {
+            display: none;
+            margin-top: 10px;
+        }
+        
+        .progress-bar-container {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 6px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+        
+        .progress-fill-download {
+            background: #007bff;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            display: none;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Client actions */
+        .client-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .btn-icon {
+            padding: 6px 10px;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #6c757d;
+            transition: all 0.3s;
+        }
+        
+        .btn-icon:hover {
+            background: #f8f9fa;
+            color: #007bff;
+        }
+        
+        /* Bulk export button */
+        .bulk-export-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📞 Number Manager</h1>
+            <nav>
+                <a href="/" class="nav-link active">Dashboard</a>
+                <a href="/assign" class="nav-link">Assign Numbers</a>
+                <a href="/upload-main" class="nav-link">Upload Numbers</a>
+                <a href="/clients" class="nav-link">Clients</a>
+                <a href="/summary" class="nav-link">Summary</a>
+                <a href="/reports" class="nav-link">Reports</a>
+                <a href="/delete-numbers" class="nav-link">Delete Numbers</a>
+                <a href="/duplicate-management" class="nav-link">Duplicate Management</a>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Auto-refresh and manual refresh -->
+            <div style="text-align: center; margin-bottom: 15px;">
+                <button onclick="refreshDashboard()" class="btn btn-secondary" style="margin: 0 auto;">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh Dashboard
+                </button>
+            </div>
+
+            <!-- Duplicate Warning Alert -->
+            {% if dashboard_stats and dashboard_stats.duplicate_warning and dashboard_stats.duplicate_stats.total_duplicate_numbers > 0 %}
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div style="flex: 1;">
+                    <strong>Duplicate Numbers Detected!</strong> 
+                    Found {{ dashboard_stats.duplicate_stats.total_duplicate_numbers }} duplicate numbers 
+                    with {{ dashboard_stats.duplicate_stats.duplicate_assignments }} duplicate assignments.
+                    <br><small>This may cause issues with number assignments.</small>
+                </div>
+                <a href="/duplicate-management" class="btn btn-warning btn-sm">
+                    <i class="bi bi-shield-exclamation"></i> Manage Duplicates
+                </a>
+                <button type="button" class="btn-close" onclick="this.parentElement.style.display='none'" style="background: none; border: none; font-size: 1.2em; cursor: pointer; margin-left: 10px;">×</button>
+            </div>
+            {% endif %}
+
+            <div class="dashboard">
+                <div class="stats-grid">
+                    <!-- Total Numbers Card -->
+                    <div class="stat-card">
+                        <h3>Total Numbers</h3>
+                        <div class="stat-number">
+                            {% if dashboard_stats %}
+                                {{ dashboard_stats.total_numbers }}
+                            {% else %}
+                                {{ main_count|default(0) }}
+                            {% endif %}
+                        </div>
+                        <small>All numbers in system</small>
+                    </div>
+                    
+                    <!-- Active Clients Card -->
+                    <div class="stat-card">
+                        <h3>Active Clients</h3>
+                        <div class="stat-number">{{ clients|length|default(0) }}</div>
+                        <small>Clients with numbers</small>
+                    </div>
+                    
+                    <!-- Available Numbers Card -->
+                    <div class="stat-card">
+                        <h3>Available Numbers</h3>
+                        <div class="stat-number">
+                            {% if dashboard_stats %}
+                                {{ dashboard_stats.available_count }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </div>
+                        <small>Ready to assign</small>
+                    </div>
+                    
+                    <!-- Assigned Numbers Card -->
+                    <div class="stat-card">
+                        <h3>Assigned Numbers</h3>
+                        <div class="stat-number">
+                            {% if dashboard_stats %}
+                                {{ dashboard_stats.assigned_count }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </div>
+                        <small>Currently assigned</small>
+                    </div>
+                    
+                   <!-- In the stats-grid section of index.html -->
+                    <div class="stat-card {% if dashboard_stats.duplicate_warning %}warning{% else %}success{% endif %}">
+                        <h3>Duplicate Status</h3>
+                        <div class="stat-number">
+                            {{ dashboard_stats.duplicate_stats.total_duplicate_numbers|default(0) }}
+                        </div>
+                        <small>
+                            {% if dashboard_stats.duplicate_warning %}
+                            <span class="text-danger">⚠️ Duplicates found</span>
+                            {% else %}
+                            <span class="text-success">✓ No duplicates</span>
+                            {% endif %}
+                        </small>
+                        {% if dashboard_stats.duplicate_warning %}
+                        <div style="margin-top: 10px;">
+                            <a href="/duplicate-management" class="btn btn-warning btn-sm">
+                                <i class="bi bi-exclamation-triangle"></i> Fix Now
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Range Count Card -->
+                    <div class="stat-card">
+                        <h3>Number Ranges</h3>
+                        <div class="stat-number">
+                            {{ range_summary|length|default(0) }}
+                        </div>
+                        <small>Auto-categorized</small>
+                    </div>
+                    
+                    <!-- Client Distribution Card -->
+                    <div class="stat-card">
+                        <h3>Top Client</h3>
+                        <div class="stat-number" id="topClientCount">
+                            {% if dashboard_stats and dashboard_stats.client_distribution and dashboard_stats.client_distribution.values()|length > 0 %}
+                                {{ dashboard_stats.client_distribution.values()|max }}
+                            {% else %}
+                                0
+                            {% endif %}
+                        </div>
+                        <small id="topClientName">
+                            {% if dashboard_stats and dashboard_stats.client_distribution and dashboard_stats.client_distribution|length > 0 %}
+                                {% set max_client = dashboard_stats.client_distribution|dictsort(by='value')|last %}
+                                {{ max_client[0] if max_client else 'None' }}
+                            {% else %}
+                                None
+                            {% endif %}
+                        </small>
+                    </div>
+                    
+                    <!-- Percentage Card -->
+                    <div class="stat-card">
+                        <h3>Utilization</h3>
+                        <div class="stat-number">
+                            {% if dashboard_stats and dashboard_stats.total_numbers > 0 %}
+                                {{ dashboard_stats.assigned_percentage }}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        </div>
+                        <small>Numbers assigned</small>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <h2><i class="bi bi-lightning-charge"></i> Quick Actions</h2>
+                    <div class="action-buttons">
+                        <a href="/assign" class="btn btn-primary">
+                            <i class="bi bi-person-plus"></i> Assign Numbers
+                        </a>
+                        <a href="/upload-main" class="btn btn-secondary">
+                            <i class="bi bi-cloud-upload"></i> Upload Numbers
+                        </a>
+                        <a href="/summary" class="btn btn-outline">
+                            <i class="bi bi-bar-chart"></i> View Summary
+                        </a>
+                        <a href="/reports" class="btn btn-outline">
+                            <i class="bi bi-file-earmark-text"></i> Generate Reports
+                        </a>
+                        <a href="/export-all-clients" class="btn btn-success" onclick="showLoading()">
+                            <i class="bi bi-file-earmark-zip"></i> Export All Clients
+                        </a>
+                        {% if dashboard_stats and dashboard_stats.duplicate_warning %}
+                        <a href="/duplicate-management" class="btn btn-warning">
+                            <i class="bi bi-shield-exclamation"></i> Manage Duplicates
+                        </a>
+                        {% endif %}
+                    </div>
+                    <div class="bulk-export-container">
+                        <p style="margin: 10px 0; color: #666; font-size: 0.9em;">
+                            <i class="bi bi-info-circle"></i> For large downloads (>1000 numbers), use ZIP format for better mobile performance
+                        </p>
+                    </div>
+                </div>
+
+                <div class="sections-grid">
+                    <section class="dashboard-section">
+                        <div class="section-header">
+                            <h2><i class="bi bi-bar-chart"></i> Number Ranges Summary</h2>
+                            <small>Numbers automatically categorized by prefix</small>
+                        </div>
+                        <div class="range-list">
+                            {% if range_summary %}
+                                {% for range_name, info in range_summary.items() %}
+                                <div class="range-item">
+                                    <div class="range-header">
+                                        <span class="range-name">{{ range_name }}</span>
+                                        <div class="range-badge {% if info.available > 0 %}available{% else %}assigned{% endif %}">
+                                            {{ info.available }}/{{ info.total }}
+                                        </div>
+                                    </div>
+                                    <div class="range-progress">
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: {{ (info.available / info.total * 100) if info.total and info.total > 0 else 0 }}%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="range-details">
+                                        <span class="available">🟢 {{ info.available }} available</span>
+                                        <span class="assigned">🔴 {{ info.assigned }} assigned</span>
+                                        <span class="total">📊 {{ info.total }} total</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="no-data">
+                                    <p><i class="bi bi-inbox"></i> No numbers available</p>
+                                    <p><small>Upload numbers to see range summary</small></p>
+                                    <a href="/upload-main" class="btn btn-primary">
+                                        <i class="bi bi-cloud-upload"></i> Upload Numbers
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </section>
+
+                    <section class="dashboard-section">
+                        <div class="section-header">
+                            <h2><i class="bi bi-people"></i> Active Clients</h2>
+                            <small>Clients with assigned numbers</small>
+                        </div>
+                        <div class="client-list">
+                            {% if clients %}
+                                {% for client in clients %}
+                                <div class="client-item">
+                                    <div class="client-info">
+                                        <span class="client-name">{{ client.name|default('Unknown') }}</span>
+                                        <span class="client-count">{{ client.count|default(0) }} numbers</span>
+                                    </div>
+                                    <div class="client-actions">
+                                        <div class="download-buttons">
+                                            <!-- For small datasets (< 1000 numbers) -->
+                                            {% if client.count <= 1000 %}
+                                            <a href="/export-client/{{ client.name }}" class="btn-icon download-btn" title="Export CSV">
+                                                <i class="bi bi-filetype-csv"></i> CSV
+                                            </a>
+                                            {% endif %}
+                                            <!-- Always show ZIP option for better mobile performance -->
+                                            <a href="/export-client-zip/{{ client.name }}" class="btn-icon download-btn" title="Export ZIP (Mobile Friendly)" onclick="showDownloadNotification('{{ client.name }}')">
+                                                <i class="bi bi-file-earmark-zip"></i> ZIP
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="no-data">
+                                    <p><i class="bi bi-person-x"></i> No clients yet</p>
+                                    <p><small>Assign numbers to create clients</small></p>
+                                    <a href="/assign" class="btn btn-primary">
+                                        <i class="bi bi-person-plus"></i> Assign Numbers
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% if clients %}
+                        <div style="text-align: center; margin-top: 15px;">
+                            <p style="font-size: 0.8em; color: #666;">
+                                <i class="bi bi-info-circle"></i> ZIP format is recommended for large downloads on mobile devices
+                            </p>
+                        </div>
+                        {% endif %}
+                    </section>
+                </div>
+                
+                <!-- Recent Activity Section -->
+                <div class="dashboard-section full-width">
+                    <div class="section-header">
+                        <h2><i class="bi bi-clock-history"></i> Recent Activity</h2>
+                        <small>Latest number assignments</small>
+                    </div>
+                    <div class="activity-list">
+                        {% if dashboard_stats and dashboard_stats.recent_activity %}
+                            {% for activity in dashboard_stats.recent_activity %}
+                            <div class="activity-item">
+                                <div class="activity-info">
+                                    <span class="activity-number">{{ activity.number }}</span>
+                                    <span class="activity-client">→ {{ activity.client }}</span>
+                                    <span class="activity-project">({{ activity.project }})</span>
+                                </div>
+                                <div class="activity-date">
+                                    {{ activity.date }}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="no-data">
+                                <p><i class="bi bi-clock"></i> No recent activity</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Download Notification -->
+    <div class="download-notification" id="downloadNotification">
+        <i class="bi bi-cloud-download"></i>
+        <div>
+            <strong id="downloadMessage">Preparing download...</strong>
+            <div class="download-progress" id="downloadProgress">
+                <div class="progress-bar-container">
+                    <div class="progress-fill-download" id="downloadProgressBar"></div>
+                </div>
+                <small id="downloadStatus">Starting download...</small>
+            </div>
+        </div>
+        <button class="btn-close" onclick="hideDownloadNotification()" style="background: none; border: none; color: white; font-size: 1.2em; cursor: pointer;">×</button>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p style="margin-top: 20px; font-size: 1.1em;">Preparing download...</p>
+        <p style="margin-top: 10px; color: #666; font-size: 0.9em;">This may take a moment for large files</p>
+    </div>
+
+    <script>
+        // Show download notification
+        function showDownloadNotification(clientName) {
+            const notification = document.getElementById('downloadNotification');
+            const message = document.getElementById('downloadMessage');
+            message.textContent = `Preparing ${clientName}'s numbers for download...`;
+            
+            notification.style.display = 'flex';
+            
+            // Simulate progress for large files
+            if (clientName === 'Imran' || clientName === 'Hammad') {
+                showDownloadProgress();
+            }
+            
+            // Auto-hide after 5 seconds
+            setTimeout(hideDownloadNotification, 5000);
+        }
+        
+        function showDownloadProgress() {
+            const progressDiv = document.getElementById('downloadProgress');
+            const progressBar = document.getElementById('downloadProgressBar');
+            const status = document.getElementById('downloadStatus');
+            
+            progressDiv.style.display = 'block';
+            
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                progressBar.style.width = progress + '%';
+                
+                if (progress <= 30) {
+                    status.textContent = 'Gathering data...';
+                } else if (progress <= 60) {
+                    status.textContent = 'Compressing files...';
+                } else if (progress <= 90) {
+                    status.textContent = 'Finalizing download...';
+                } else {
+                    status.textContent = 'Ready!';
+                    clearInterval(interval);
+                }
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        progressDiv.style.display = 'none';
+                    }, 1000);
+                }
+            }, 200);
+        }
+        
+        function hideDownloadNotification() {
+            document.getElementById('downloadNotification').style.display = 'none';
+            document.getElementById('downloadProgress').style.display = 'none';
+            document.getElementById('downloadProgressBar').style.width = '0%';
+        }
+        
+        // Show loading overlay
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+            
+            // Auto-hide after 10 seconds just in case
+            setTimeout(() => {
+                document.getElementById('loadingOverlay').style.display = 'none';
+            }, 10000);
+        }
+        
+        // Hide loading when page is fully loaded
+        window.addEventListener('load', function() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        });
+        
+        // Handle download clicks to show loading
+        document.querySelectorAll('a[href*="export"]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (this.href.includes('export-all-clients') || this.href.includes('export-client-zip')) {
+                    showLoading();
+                }
+            });
+        });
+
+        // Update the dashboard stats
+        function updateDashboardStats() {
+            // Calculate utilization percentage
+            const totalNumbers = parseInt(document.querySelector('.stat-card:nth-child(1) .stat-number').textContent) || 0;
+            const assignedNumbers = parseInt(document.querySelector('.stat-card:nth-child(4) .stat-number').textContent) || 0;
+            
+            if (totalNumbers > 0) {
+                const utilization = Math.round((assignedNumbers / totalNumbers) * 100);
+                const utilizationElement = document.querySelector('.stat-card:nth-child(8) .stat-number');
+                if (utilizationElement) {
+                    utilizationElement.textContent = utilization + '%';
+                }
+            }
+            
+            // Verify the counts match
+            const availableNumbers = parseInt(document.querySelector('.stat-card:nth-child(3) .stat-number').textContent) || 0;
+            const calculatedTotal = availableNumbers + assignedNumbers;
+            
+            // If there's a discrepancy, highlight it
+            if (calculatedTotal !== totalNumbers && totalNumbers > 0) {
+                console.warn(`Count mismatch: Total=${totalNumbers}, Available+Assigned=${calculatedTotal}`);
+            }
+        }
+
+        // Refresh dashboard
+        function refreshDashboard() {
+            const refreshBtn = document.querySelector('button[onclick="refreshDashboard()"]');
+            if (refreshBtn) {
+                const originalText = refreshBtn.innerHTML;
+                refreshBtn.innerHTML = '<i class="bi bi-arrow-clockwise spin"></i> Refreshing...';
+                refreshBtn.disabled = true;
+                
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes spin {
+                        0% { transform: rotate(0deg); }
+                        100% { transform: rotate(360deg); }
+                    }
+                    .spin {
+                        animation: spin 1s linear infinite;
+                        display: inline-block;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            window.location.reload();
+        }
+
+        // Auto-check for duplicates
+        function startDuplicateScanner() {
+            setInterval(function() {
+                fetch('/api/quick-scan-duplicates')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success && data.stats && data.stats.total_duplicate_numbers > 0) {
+                            const existingAlert = document.querySelector('.alert-warning');
+                            if (!existingAlert) {
+                                showDuplicateAlert(data.stats);
+                            }
+                        }
+                    })
+                    .catch(error => console.error('Error checking duplicates:', error));
+            }, 300000); // 5 minutes
+        }
+
+        function showDuplicateAlert(stats) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-warning alert-dismissible fade show';
+            alertDiv.innerHTML = `
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div style="flex: 1;">
+                    <strong>Duplicate Numbers Detected!</strong> 
+                    Found ${stats.total_duplicate_numbers || 0} duplicate numbers.
+                    <br><small>Auto-check completed just now.</small>
+                </div>
+                <a href="/duplicate-management" class="btn btn-warning btn-sm">
+                    <i class="bi bi-shield-exclamation"></i> Manage
+                </a>
+                <button type="button" class="btn-close" onclick="this.parentElement.remove()" style="background: none; border: none; font-size: 1.2em; cursor: pointer; margin-left: 10px;">×</button>
+            `;
+            
+            const main = document.querySelector('main');
+            if (main) {
+                main.insertBefore(alertDiv, main.querySelector('.dashboard'));
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDashboardStats();
+            startDuplicateScanner();
+            
+            // Add click handlers for nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if (link.href === window.location.href) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+            
+            // Show mobile warning for large downloads
+            if (/Mobi|Android/i.test(navigator.userAgent)) {
+                console.log('Mobile device detected - showing optimized download options');
+            }
+        });
+    </script>
+</body>
+</html>

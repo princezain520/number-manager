@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Numbers - Number Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 15px 0;
+            }
+            
+            header h1 {
+                font-size: 1.5em;
+                text-align: center;
+                margin-bottom: 15px;
+            }
+            
+            nav {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .nav-link {
+                padding: 12px 15px;
+                text-align: center;
+                font-size: 14px;
+                border-radius: 6px;
+                margin: 2px 0;
+                background: #f8f9fa;
+            }
+            
+            .nav-link.active {
+                background: #007bff;
+                color: white;
+            }
+            
+            .quick-actions {
+                padding: 15px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                padding: 15px 20px;
+                font-size: 16px;
+                width: 100%;
+                margin: 5px 0;
+            }
+            
+            .upload-section {
+                margin-bottom: 20px;
+            }
+            
+            .upload-card {
+                padding: 15px;
+            }
+            
+            .format-examples {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .rules-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .debug-actions {
+                flex-direction: column;
+            }
+            
+            .modal-content {
+                margin: 10px;
+                width: calc(100% - 20px);
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+            
+            input, select, textarea {
+                font-size: 16px;
+                padding: 12px;
+            }
+            
+            .form-group {
+                margin-bottom: 20px;
+            }
+        }
+
+        /* Base Styles */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .nav-link {
+            padding: 10px 15px;
+            text-decoration: none;
+            color: #333;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .nav-link.active {
+            background: #007bff;
+            color: white;
+        }
+        
+        .quick-actions {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #007bff;
+            color: #007bff;
+        }
+        
+        .upload-section {
+            margin-bottom: 30px;
+        }
+        
+        .upload-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .form-help {
+            display: block;
+            margin-top: 5px;
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .upload-instructions {
+            margin: 30px 0;
+        }
+        
+        .format-examples {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .format-example {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .info-section {
+            margin: 30px 0;
+        }
+        
+        .info-card {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #1890ff;
+        }
+        
+        .range-rules {
+            margin-top: 15px;
+        }
+        
+        .rules-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .rule-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #d1d5db;
+        }
+        
+        .debug-section {
+            margin-top: 30px;
+        }
+        
+        .debug-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            padding: 20px;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .result-container {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        /* Paste data container styles */
+        .paste-data-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .data-format-help {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+        
+        .format-options {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .format-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        
+        .format-option input[type="radio"] {
+            width: auto;
+        }
+        
+        .paste-example {
+            background: #f0f8ff;
+            border: 1px dashed #007bff;
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 0.85em;
+            white-space: pre;
+            overflow-x: auto;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .number-stats {
+            background: #f8f9fa;
+            border-radius: 5px;
+            padding: 10px 15px;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📞 Upload Data</h1>
+          <nav>
+                <a href="/" class="nav-link">Dashboard</a>
+                <a href="/assign" class="nav-link">Assign Numbers</a>
+                <a href="/upload-main" class="nav-link active">Upload Numbers</a>
+                <a href="/clients" class="nav-link">Clients</a>
+                <a href="/summary" class="nav-link">Summary</a>
+                <a href="/reports" class="nav-link">Reports</a>
+                <a href="/delete-numbers" class="nav-link">Delete Numbers</a>
+                <a href="/duplicate-management" class="nav-link">Duplicate Management</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="upload-container">
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h2>Quick Actions</h2>
+                    <div class="action-buttons">
+                        <button onclick="showManualEntry()" class="btn btn-primary">➕ Manual Entry</button>
+                        <button onclick="showPasteData()" class="btn btn-primary">📋 Paste Data</button>
+                        <a href="/assign" class="btn btn-secondary">Assign Numbers</a>
+                        <a href="/clients" class="btn btn-outline">View Clients</a>
+                    </div>
+                </div>
+
+                <!-- Paste Data Section -->
+                <div class="upload-section">
+                    <h2>📋 Paste Data Directly</h2>
+                    <div class="paste-data-container">
+                        <p>Paste tab-separated or space-separated data directly (Number[tab]Project format):</p>
+                        <form id="pasteDataForm" class="upload-form">
+                            <div class="form-group">
+                                <label for="dataFormat">Data Format:</label>
+                                <div class="format-options">
+                                    <label class="format-option">
+                                        <input type="radio" name="dataFormat" value="tab" checked> Tab-separated (Number[tab]Project)
+                                    </label>
+                                    <label class="format-option">
+                                        <input type="radio" name="dataFormat" value="space"> Space-separated (Number Project)
+                                    </label>
+                                    <label class="format-option">
+                                        <input type="radio" name="dataFormat" value="comma"> Comma-separated (Number,Project)
+                                    </label>
+                                    <label class="format-option">
+                                        <input type="radio" name="dataFormat" value="auto"> Auto-detect
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="pasteData">Paste your data here:</label>
+                                <textarea id="pasteData" name="pasteData" rows="15" 
+                                          placeholder="380916572507	Trimob
+380911344001	Trimob
+380911428074	Trimob
+
+996998355983	Megacom
+996559096749	Megacom
+
+251711070898	Safaricom
+251702725970	Safaricom
+
+You can paste:
+- Tab-separated: Number[tab]Project
+- Space-separated: Number Project  
+- Comma-separated: Number,Project
+- Single numbers: Just the number (auto-detect range)"></textarea>
+                                <div class="number-stats">
+                                    <span>Numbers detected: <strong id="pasteNumberCount">0</strong></span>
+                                    <span style="margin-left: 20px;">Projects detected: <strong id="pasteProjectCount">0</strong></span>
+                                    <span style="margin-left: 20px;">Lines: <strong id="pasteLineCount">0</strong></span>
+                                </div>
+                            </div>
+                            
+                            <div class="data-format-help">
+                                <p><strong>Example formats (all work):</strong></p>
+                                <p>1. Tab-separated: <code>380916572507[tab]Trimob</code></p>
+                                <p>2. Space-separated: <code>380916572507 Trimob</code></p>
+                                <p>3. Comma-separated: <code>380916572507,Trimob</code></p>
+                                <p>4. Single numbers: <code>923001234567</code> (auto-detects range)</p>
+                                <p>5. Mixed formats also work!</p>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">📥 Process Pasted Data</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Upload Main Numbers Section -->
+                <div class="upload-section">
+                    <h2>📤 Upload Main Numbers File</h2>
+                    <div class="upload-card">
+                        <p>Add new numbers to the main database. Numbers will be automatically categorized by range.</p>
+                        <form id="csvUploadForm" enctype="multipart/form-data" class="upload-form">
+                            <div class="form-group">
+                                <label for="mainNumbersFile">Select File:</label>
+                                <input type="file" id="mainNumbersFile" name="file" accept=".csv,.xlsx,.xls,.txt" required>
+                                <small class="form-help">CSV, Excel, or Text file with phone numbers</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Upload Main Numbers</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Upload Client Assignments Section -->
+                <div class="upload-section">
+                    <h2>👥 Upload Client Assignments</h2>
+                    <div class="upload-card">
+                        <p>Import existing client assignments from Excel/CSV</p>
+                        <form id="clientAssignmentsForm" enctype="multipart/form-data" class="upload-form">
+                            <div class="form-group">
+                                <label for="clientAssignmentsFile">Select File:</label>
+                                <input type="file" id="clientAssignmentsFile" name="file" accept=".csv,.xlsx,.xls" required>
+                                <small class="form-help">CSV or Excel with Client and Number columns</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Upload Client Assignments</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Upload Instructions -->
+                <div class="upload-instructions">
+                    <h3>📋 File Format Examples</h3>
+                    
+                    <div class="format-examples">
+                        <div class="format-example">
+                            <h4>✅ Preferred Format (Main Numbers):</h4>
+                            <pre><code>Number
+923001234567
+923001234568
+880191234567
+880101234567</code></pre>
+                            <p><strong>Numbers will be AUTO-DETECTED by range:</strong></p>
+                            <ul>
+                                <li>9230... → jazz_add</li>
+                                <li>8801-88018 → robi_add</li>
+                                <li>88019 → banglalink_add</li>
+                                <li>9233 → ufone_add</li>
+                                <li>9234 → telenor_comm</li>
+                                <li>62 → xl_axiata_add</li>
+                                <li>504 → tigo_add</li>
+                                <li>63 → globe_add</li>
+                                <li>996 → nurs_virt</li>
+                            </ul>
+                        </div>
+
+                        <div class="format-example">
+                            <h4>Client Assignments Format:</h4>
+                            <pre><code>Client,Number
+HammadNaveed,50497619623
+HammadNaveed,50497748045
+Bilawal,50497556749
+Bilawal,50497501334</code></pre>
+                            <p><em>This will automatically create clients and assign numbers to them</em></p>
+                        </div>
+
+                        <div class="format-example">
+                            <h4>Advanced Format (with Project):</h4>
+                            <pre><code>Project,Number
+jazz_add,923001234567
+ufone_add,923301234567
+robi_add,880101234567
+my_custom_range,1234567890</code></pre>
+                            <p><em>If you include Project column, it will be used. Otherwise auto-detection will run.</em></p>
+                            <p><strong>You can use any custom range names!</strong></p>
+                        </div>
+
+                        <div class="format-example">
+                            <h4>Text File Format:</h4>
+                            <pre><code>380916572507	Trimob
+380911344001	Trimob
+996998355983	Megacom
+251711070898	Safaricom</code></pre>
+                            <p><em>Text files with tab/space/comma separated data work perfectly!</em></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Range Detection Info -->
+                <div class="info-section">
+                    <h3>🎯 Automatic Range Detection</h3>
+                    <div class="info-card">
+                        <p><strong>How it works:</strong> When you upload numbers, our system automatically detects which range they belong to based on their starting digits.</p>
+                        
+                        <div class="range-rules">
+                            <h4>Range Rules:</h4>
+                            <div class="rules-grid">
+                                <div class="rule-item">
+                                    <span class="rule-name">jazz_add</span>
+                                    <span class="rule-prefix">9230 to 923012</span>
+                                </div>
+                                <div class="rule-item">
+                                    <span class="rule-name">robi_add</span>
+                                    <span class="rule-prefix">8801 to 88018</span>
+                                </div>
+                                <div class="rule-item">
+                                    <span class="rule-name">banglalink_add</span>
+                                    <span class="rule-prefix">88019</span>
+                                </div>
+                                <div class="rule-item">
+                                    <span class="rule-name">ufone_add</span>
+                                    <span class="rule-prefix">9233</span>
+                                </div>
+                                <div class="rule-item">
+                                    <span class="rule-name">telenor_comm</span>
+                                    <span class="rule-prefix">9234</span>
+                                </div>
+                                <div class="rule-item">
+                                    <span class="rule-name">xl_axiata_add</span>
+                                    <span class="rule-prefix">62</span>
+                                </div>
+                                <div class="rule-item">
+                                    <span class="rule-name">tigo_add</span>
+                                    <span class="rule-prefix">504</span>
+                                </div>
+                                <div class="rule-item">
+                                    <span class="rule-name">globe_add</span>
+                                    <span class="rule-prefix">63</span>
+                                </div>
+                                <div class="rule-item">
+                                    <span class="rule-name">nurs_virt</span>
+                                    <span class="rule-prefix">996</span>
+                                </div>
+                                <div class="rule-item">
+                                    <span class="rule-name">Custom</span>
+                                    <span class="rule-prefix">Any name</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div id="uploadResult" class="result-container" style="display: none;"></div>
+
+                <!-- Quick Actions -->
+                <div class="debug-section">
+                    <h3>🔧 Quick Actions</h3>
+                    <div class="debug-card">
+                        <div class="debug-actions">
+                            <button onclick="downloadMainNumbersSample()" class="btn btn-small btn-secondary">
+                                Download Main Numbers Sample
+                            </button>
+                            <button onclick="downloadClientAssignmentsSample()" class="btn btn-small btn-secondary">
+                                Download Client Assignments Sample
+                            </button>
+                            <button onclick="downloadCustomRangeSample()" class="btn btn-small btn-secondary">
+                                Download Custom Range Sample
+                            </button>
+                            <button onclick="loadSampleData()" class="btn btn-small btn-secondary">
+                                Load Sample Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Manual Entry Modal -->
+    <div id="manualEntryModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>➕ Manual Number Entry</h3>
+                <button type="button" onclick="hideManualEntry()" class="btn-close">×</button>
+            </div>
+            <form id="manualEntryForm">
+                <div style="padding: 20px;">
+                    <div class="form-group">
+                        <label for="project">Project/Range:</label>
+                        <select id="project" name="project" required>
+                            <option value="">Select Range (or use Auto-detect)</option>
+                            <option value="Auto">Auto-detect from number</option>
+                            <option value="jazz_add">jazz_add (9230-923012)</option>
+                            <option value="robi_add">robi_add (8801-88018)</option>
+                            <option value="banglalink_add">banglalink_add (88019)</option>
+                            <option value="ufone_add">ufone_add (9233)</option>
+                            <option value="telenor_comm">telenor_comm (9234)</option>
+                            <option value="xl_axiata_add">xl_axiata_add (62)</option>
+                            <option value="tigo_add">tigo_add (504)</option>
+                            <option value="globe_add">globe_add (63)</option>
+                            <option value="nurs_virt">nurs_virt (996)</option>
+                            <option value="custom">Custom Range</option>
+                        </select>
+                        <small>Select "Auto-detect" to automatically detect range from number prefixes</small>
+                    </div>
+
+                    <div id="customRangeContainer" style="display: none;">
+                        <div class="form-group">
+                            <label for="customRange">Custom Range Name:</label>
+                            <input type="text" id="customRange" name="customRange" placeholder="Enter custom range name">
+                            <small>Enter any custom range name (e.g., my_custom_range, new_operator)</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="numbers">Numbers (one per line or comma-separated):</label>
+                        <textarea id="numbers" name="numbers" required rows="10" 
+                                  placeholder="923001234567&#10;880191234567&#10;923301234567&#10;&#10;You can also paste comma-separated numbers:&#10;923001234567, 880191234567, 923301234567"></textarea>
+                        <small>Enter one number per line, or comma-separated numbers</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="numberCount">Number Count:</label>
+                        <input type="text" id="numberCount" readonly class="form-control" style="background-color: #f8f9fa;">
+                        <small>Numbers detected: <span id="numberCountDisplay">0</span></small>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="hideManualEntry()" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Numbers</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="resultModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div id="resultContent" style="padding: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Handle Main Numbers upload
+        document.getElementById('csvUploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await handleFileUpload(e.target, '/upload-main');
+        });
+
+        // Handle Client Assignments upload
+        document.getElementById('clientAssignmentsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await handleFileUpload(e.target, '/upload-client-assignments');
+        });
+
+        // Handle Paste Data Form
+        document.getElementById('pasteDataForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await handlePasteData();
+        });
+
+        // Manual Entry Form Handler
+        document.getElementById('manualEntryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await handleManualEntry();
+        });
+
+        // Project selection change handler
+        document.getElementById('project').addEventListener('change', function() {
+            const customContainer = document.getElementById('customRangeContainer');
+            if (this.value === 'custom') {
+                customContainer.style.display = 'block';
+            } else {
+                customContainer.style.display = 'none';
+            }
+        });
+
+        // Numbers textarea change handler
+        document.getElementById('numbers').addEventListener('input', function() {
+            updateNumberCount();
+        });
+
+        // Paste Data textarea change handler
+        document.getElementById('pasteData').addEventListener('input', function() {
+            updatePasteDataStats();
+        });
+
+        // Format radio button change handler
+        document.querySelectorAll('input[name="dataFormat"]').forEach(radio => {
+            radio.addEventListener('change', updatePasteDataStats);
+        });
+
+        // Manual Entry Functions
+        function showManualEntry() {
+            document.getElementById('manualEntryModal').style.display = 'flex';
+            document.getElementById('numbers').focus();
+        }
+
+        function hideManualEntry() {
+            document.getElementById('manualEntryModal').style.display = 'none';
+            document.getElementById('manualEntryForm').reset();
+            document.getElementById('customRangeContainer').style.display = 'none';
+            document.getElementById('numberCountDisplay').textContent = '0';
+            document.getElementById('numberCount').value = '0 numbers';
+        }
+
+        function showPasteData() {
+            document.getElementById('pasteData').focus();
+            document.getElementById('pasteData').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateNumberCount() {
+            const text = document.getElementById('numbers').value;
+            const numbers = parseNumbers(text);
+            const count = numbers.length;
+            document.getElementById('numberCountDisplay').textContent = count;
+            document.getElementById('numberCount').value = `${count} numbers`;
+        }
+
+        function parseNumbers(text) {
+            if (!text.trim()) return [];
+            
+            // Replace commas with newlines and split
+            const lines = text.replace(/,/g, '\n').split('\n');
+            
+            // Filter out empty lines and trim
+            return lines
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+        }
+
+        // Parse pasted data
+        function parsePastedData(text, format = 'auto') {
+            if (!text.trim()) return { numbers: [], projects: [], lines: [] };
+            
+            const lines = text.split('\n');
+            const parsedLines = [];
+            const projectsSet = new Set();
+            const numbersSet = new Set();
+            
+            for (let line of lines) {
+                line = line.trim();
+                if (!line) continue;
+                
+                let number = '';
+                let project = '';
+                
+                // Auto-detect format
+                if (format === 'auto' || format === 'tab') {
+                    if (line.includes('\t')) {
+                        const parts = line.split('\t');
+                        number = parts[0].trim();
+                        project = parts.length > 1 ? parts[1].trim() : '';
+                    } else if (format === 'tab') {
+                        continue; // Skip if format is specifically tab but no tab found
+                    }
+                }
+                
+                if ((format === 'auto' || format === 'space') && !number && line.includes(' ') && !line.startsWith(' ')) {
+                    const parts = line.split(' ', 2);
+                    number = parts[0].trim();
+                    project = parts.length > 1 ? parts[1].trim() : '';
+                }
+                
+                if ((format === 'auto' || format === 'comma') && !number && line.includes(',')) {
+                    const parts = line.split(',', 2);
+                    number = parts[0].trim();
+                    project = parts.length > 1 ? parts[1].trim() : '';
+                }
+                
+                // If still no number detected, treat the whole line as a number
+                if (!number && format === 'auto') {
+                    number = line;
+                    project = '';
+                }
+                
+                if (number) {
+                    numbersSet.add(number);
+                    if (project) projectsSet.add(project);
+                    parsedLines.push({ number, project });
+                }
+            }
+            
+            return {
+                numbers: Array.from(numbersSet),
+                projects: Array.from(projectsSet),
+                lines: parsedLines
+            };
+        }
+
+        function updatePasteDataStats() {
+            const text = document.getElementById('pasteData').value;
+            const format = document.querySelector('input[name="dataFormat"]:checked').value;
+            const parsed = parsePastedData(text, format);
+            
+            document.getElementById('pasteNumberCount').textContent = parsed.numbers.length;
+            document.getElementById('pasteProjectCount').textContent = parsed.projects.length;
+            document.getElementById('pasteLineCount').textContent = parsed.lines.length;
+        }
+
+        async function handlePasteData() {
+            const form = document.getElementById('pasteDataForm');
+            const textarea = document.getElementById('pasteData');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            
+            const text = textarea.value.trim();
+            if (!text) {
+                showResult('Please paste some data first', 'error');
+                return;
+            }
+            
+            const format = document.querySelector('input[name="dataFormat"]:checked').value;
+            const parsed = parsePastedData(text, format);
+            
+            if (parsed.lines.length === 0) {
+                showResult('No valid data found. Please check your format.', 'error');
+                return;
+            }
+
+            submitBtn.textContent = 'Processing...';
+            submitBtn.disabled = true;
+
+            // Show loading state
+            const resultDiv = document.getElementById('uploadResult');
+            resultDiv.innerHTML = `
+                <div class="info-message">
+                    <h3>⏳ Processing Data...</h3>
+                    <p>Processing ${parsed.lines.length} lines with ${parsed.numbers.length} unique numbers...</p>
+                    <p>Projects detected: ${parsed.projects.join(', ')}</p>
+                </div>
+            `;
+            resultDiv.style.display = 'block';
+
+            try {
+                // Convert to CSV format for backend processing
+                const csvContent = parsed.lines.map(line => {
+                    if (line.project) {
+                        return `${line.number},${line.project}`;
+                    } else {
+                        return line.number;
+                    }
+                }).join('\n');
+                
+                // Create a temporary file to upload
+                const blob = new Blob([csvContent], { type: 'text/plain' });
+                const formData = new FormData();
+                formData.append('file', blob, 'pasted_data.txt');
+                
+                const response = await fetch('/upload-main', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    let detailsHtml = '';
+                    
+                    if (result.details) {
+                        if (result.details.range_details) {
+                            detailsHtml = `
+                                <div class="upload-details">
+                                    <p><strong>Upload Summary:</strong></p>
+                                    <ul>
+                                        <li>Total rows processed: ${result.details.total_processed}</li>
+                                        <li>New numbers added: ${result.details.new_added}</li>
+                                        <li>Duplicates skipped: ${result.details.duplicates_skipped}</li>
+                                    </ul>
+                                    <p><strong>Range Breakdown:</strong></p>
+                                    <div style="max-height: 200px; overflow-y: auto;">
+                                        <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+                                            <thead>
+                                                <tr style="background: #f8f9fa;">
+                                                    <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Range</th>
+                                                    <th style="padding: 8px; border: 1px solid #ddd; text-align: center;">Processed</th>
+                                                    <th style="padding: 8px; border: 1px solid #ddd; text-align: center;">Added</th>
+                                                    <th style="padding: 8px; border: 1px solid #ddd; text-align: center;">Duplicates</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                ${result.details.range_details.map(range => `
+                                                    <tr>
+                                                        <td style="padding: 8px; border: 1px solid #ddd;">${range.range}</td>
+                                                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${range.total_processed}</td>
+                                                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center; color: #28a745;">${range.added}</td>
+                                                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center; color: #dc3545;">${range.duplicates}</td>
+                                                    </tr>
+                                                `).join('')}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            detailsHtml = `
+                                <div class="upload-details">
+                                    <p><strong>Upload Details:</strong></p>
+                                    <ul>
+                                        <li>Total rows processed: ${result.details.total_processed}</li>
+                                        <li>New numbers added: ${result.details.new_added}</li>
+                                        <li>Duplicates skipped: ${result.details.duplicates_skipped}</li>
+                                    </ul>
+                                </div>
+                            `;
+                        }
+                    }
+
+                    resultDiv.innerHTML = `
+                        <div class="success-message">
+                            <h3>✅ Data Processed Successfully!</h3>
+                            <p>${result.message}</p>
+                            ${detailsHtml}
+                            <div class="action-buttons">
+                                <button onclick="goToDashboard()" class="btn btn-primary">View Dashboard</button>
+                                <button onclick="clearPasteData()" class="btn btn-secondary">Process More Data</button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Clear the textarea
+                    textarea.value = '';
+                    updatePasteDataStats();
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error-message">
+                            <h3>❌ Processing Failed</h3>
+                            <p>${result.message}</p>
+                            <div class="troubleshooting-tips">
+                                <p><strong>Tips:</strong></p>
+                                <ul>
+                                    <li>Make sure numbers are in the first column</li>
+                                    <li>Check that numbers follow expected formats</li>
+                                    <li>Try changing the data format option</li>
+                                    <li>Download sample files to see the expected format</li>
+                                </ul>
+                            </div>
+                            <button onclick="hideResult()" class="btn btn-primary">Try Again</button>
+                        </div>
+                    `;
+                }
+                
+                resultDiv.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error-message">
+                        <h3>❌ Processing Error</h3>
+                        <p>Network error: ${error.message}</p>
+                        <button onclick="hideResult()" class="btn btn-primary">Try Again</button>
+                    </div>
+                `;
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        function clearPasteData() {
+            document.getElementById('pasteData').value = '';
+            updatePasteDataStats();
+            document.getElementById('uploadResult').style.display = 'none';
+        }
+
+        async function handleManualEntry() {
+            const form = document.getElementById('manualEntryForm');
+            const formData = new FormData(form);
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            
+            // Get the numbers and validate
+            const numbersText = formData.get('numbers');
+            const numbers = parseNumbers(numbersText);
+            
+            if (numbers.length === 0) {
+                showResult('Please enter at least one valid number', 'error');
+                return;
+            }
+
+            // Determine the final project
+            let project = formData.get('project');
+            if (project === 'custom') {
+                const customRange = formData.get('customRange');
+                if (!customRange) {
+                    showResult('Please enter a custom range name', 'error');
+                    return;
+                }
+                project = customRange;
+            }
+
+            submitBtn.textContent = 'Adding...';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('/manual-entry', {
+                    method: 'POST',
+                    body: new URLSearchParams({
+                        'project': project,
+                        'numbers': numbers.join('\n')
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    showResult(`
+                        <div class="success-message">
+                            <h3>✅ Numbers Added Successfully!</h3>
+                            <p>${result.message}</p>
+                            <p><strong>Added ${result.added_count} numbers</strong></p>
+                            <div class="action-buttons">
+                                <button onclick="hideResult(); hideManualEntry();" class="btn btn-primary">Add More Numbers</button>
+                                <button onclick="hideResult(); hideManualEntry(); window.location.href = '/';" class="btn btn-secondary">View Dashboard</button>
+                            </div>
+                        </div>
+                    `, 'success');
+                } else {
+                    showResult(`
+                        <div class="error-message">
+                            <h3>❌ Failed to Add Numbers</h3>
+                            <p>${result.message}</p>
+                            <button onclick="hideResult()" class="btn btn-primary">Try Again</button>
+                        </div>
+                    `, 'error');
+                }
+            } catch (error) {
+                showResult(`
+                    <div class="error-message">
+                        <h3>❌ Request Failed</h3>
+                        <p>Network error: ${error.message}</p>
+                        <button onclick="hideResult()" class="btn btn-primary">Try Again</button>
+                    </div>
+                `, 'error');
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        function showResult(content, type = 'info') {
+            document.getElementById('resultContent').innerHTML = content;
+            document.getElementById('resultModal').style.display = 'flex';
+        }
+
+        function hideResult() {
+            document.getElementById('resultModal').style.display = 'none';
+        }
+
+        async function handleFileUpload(form, endpoint) {
+            const formData = new FormData(form);
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            
+            submitBtn.textContent = 'Uploading...';
+            submitBtn.disabled = true;
+
+            // Show loading state
+            const resultDiv = document.getElementById('uploadResult');
+            resultDiv.innerHTML = `
+                <div class="info-message">
+                    <h3>⏳ Processing File...</h3>
+                    <p>Please wait while we process your file and detect number ranges.</p>
+                </div>
+            `;
+            resultDiv.style.display = 'block';
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    let detailsHtml = '';
+                    
+                    if (result.details) {
+                        // For main numbers upload with range details
+                        if (result.details.range_details) {
+                            detailsHtml = `
+                                <div class="upload-details">
+                                    <p><strong>Upload Summary:</strong></p>
+                                    <ul>
+                                        <li>Total rows processed: ${result.details.total_processed}</li>
+                                        <li>New numbers added: ${result.details.new_added}</li>
+                                        <li>Duplicates skipped: ${result.details.duplicates_skipped}</li>
+                                    </ul>
+                                    <p><strong>Range Breakdown:</strong></p>
+                                    <div style="max-height: 200px; overflow-y: auto;">
+                                        <table style="width: 100%; border-collapse: collapse; font-size: 0.9em;">
+                                            <thead>
+                                                <tr style="background: #f8f9fa;">
+                                                    <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Range</th>
+                                                    <th style="padding: 8px; border: 1px solid #ddd; text-align: center;">Processed</th>
+                                                    <th style="padding: 8px; border: 1px solid #ddd; text-align: center;">Added</th>
+                                                    <th style="padding: 8px; border: 1px solid #ddd; text-align: center;">Duplicates</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                ${result.details.range_details.map(range => `
+                                                    <tr>
+                                                        <td style="padding: 8px; border: 1px solid #ddd;">${range.range}</td>
+                                                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${range.total_processed}</td>
+                                                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center; color: #28a745;">${range.added}</td>
+                                                        <td style="padding: 8px; border: 1px solid #ddd; text-align: center; color: #dc3545;">${range.duplicates}</td>
+                                                    </tr>
+                                                `).join('')}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            // For regular upload without range details
+                            detailsHtml = `
+                                <div class="upload-details">
+                                    <p><strong>Upload Details:</strong></p>
+                                    <ul>
+                                        <li>Total rows processed: ${result.details.total_processed}</li>
+                                        <li>New numbers added: ${result.details.new_added}</li>
+                                        <li>Duplicates skipped: ${result.details.duplicates_skipped}</li>
+                                    </ul>
+                                </div>
+                            `;
+                        }
+                    }
+                    
+                    if (result.clients_created) {
+                        detailsHtml += `
+                            <div class="upload-details">
+                                <p><strong>Client Assignments:</strong></p>
+                                <ul>
+                                    <li>Clients created: ${result.clients_created}</li>
+                                    <li>Numbers assigned: ${result.numbers_assigned}</li>
+                                    <li>Rows skipped: ${result.skipped_rows || 0}</li>
+                                </ul>
+                            </div>
+                        `;
+                    }
+
+                    resultDiv.innerHTML = `
+                        <div class="success-message">
+                            <h3>✅ Upload Successful!</h3>
+                            <p>${result.message}</p>
+                            ${detailsHtml}
+                            <div class="action-buttons">
+                                <button onclick="goToDashboard()" class="btn btn-primary">View Dashboard</button>
+                                <button onclick="hideResult()" class="btn btn-secondary">Upload Another</button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error-message">
+                            <h3>❌ Upload Failed</h3>
+                            <p>${result.message}</p>
+                            <div class="troubleshooting-tips">
+                                <p><strong>Tips:</strong></p>
+                                <ul>
+                                    <li>Make sure your file has phone numbers in one column</li>
+                                    <li>Check that numbers follow the expected formats</li>
+                                    <li>Try saving your Excel file as CSV and upload again</li>
+                                    <li>Download the sample files to see the expected format</li>
+                                </ul>
+                            </div>
+                            <button onclick="hideResult()" class="btn btn-primary">Try Again</button>
+                        </div>
+                    `;
+                }
+                
+                resultDiv.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error-message">
+                        <h3>❌ Upload Error</h3>
+                        <p>Network error: ${error.message}</p>
+                        <button onclick="hideResult()" class="btn btn-primary">Try Again</button>
+                    </div>
+                `;
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+                form.reset();
+                
+                // Reset file labels
+                document.querySelectorAll('input[type="file"]').forEach(input => {
+                    const label = input.previousElementSibling;
+                    if (label && label.tagName === 'LABEL') {
+                        label.textContent = label.textContent.replace(/:.+$/, '') + ':';
+                    }
+                });
+            }
+        }
+
+        function goToDashboard() {
+            window.location.href = '/';
+        }
+
+        function hideResult() {
+            document.getElementById('uploadResult').style.display = 'none';
+        }
+
+        // Load sample data into paste area
+        function loadSampleData() {
+            const sampleData = `380916572507	Trimob
+380911344001	Trimob
+380916574421	Trimob
+380911428074	Trimob
+380911344365	Trimob
+380911341408	Trimob
+380911591701	Trimob
+380911507639	Trimob
+380911479510	Trimob
+380911615458	Trimob
+380911507579	Trimob
+380911594156	Trimob
+380911472728	Trimob
+380911340816	Trimob
+380911680390	Trimob
+380911506582	Trimob
+380911612992	Trimob
+380916576211	Trimob
+380916570770	Trimob
+380911614275	Trimob
+
+996998355983	Megacom
+996559096749	Megacom
+996990738642	Megacom
+996558524899	Megacom
+996990549079	Megacom
+996559134294	Megacom
+996559437385	Megacom
+996998737595	Megacom
+996995648421	Megacom
+996990924098	Megacom
+996990876301	Megacom
+996558346457	Megacom
+996997101546	Megacom
+996997616456	Megacom
+996995835332	Megacom
+996990146398	Megacom
+996558640982	Megacom
+996997925778	Megacom
+996559258954	Megacom
+996559721307	Megacom
+
+251711070898	Safaricom
+251702725970	Safaricom
+251711136902	Safaricom
+251702999355	Safaricom
+251702184172	Safaricom
+251702158940	Safaricom
+251702377845	Safaricom
+251702138850	Safaricom
+251718435556	Safaricom
+251718245012	Safaricom
+251702792676	Safaricom
+251702732738	Safaricom
+251702103730	Safaricom
+251711180845	Safaricom
+251718278975	Safaricom
+251718526823	Safaricom
+251718235379	Safaricom
+251702562141	Safaricom
+251702169096	Safaricom
+251799031290	Safaricom`;
+            
+            document.getElementById('pasteData').value = sampleData;
+            updatePasteDataStats();
+            showPasteData();
+            alert('Sample data loaded! You can now click "Process Pasted Data" to upload it.');
+        }
+
+        // Download sample files
+        function downloadMainNumbersSample() {
+            const sampleData = `Number
+923001234567
+923001234568
+880191234567
+880101234567
+923301234567
+923401234567
+62123456789
+50412345678
+63123456789
+99612345678`;
+            
+            downloadCSV(sampleData, 'sample_main_numbers.csv');
+        }
+
+        function downloadClientAssignmentsSample() {
+            const sampleData = `Client,Number
+HammadNaveed,50497619623
+HammadNaveed,50497748045
+HammadNaveed,50497855967
+Bilawal,50497556749
+Bilawal,50497501334
+Faizan,50497687372
+Feroz,50497733382
+Saif,50497668235
+Sameer,50497752428`;
+            
+            downloadCSV(sampleData, 'sample_client_assignments.csv');
+        }
+
+        function downloadCustomRangeSample() {
+            const sampleData = `Project,Number
+Banglalink_add,8801966673605
+Banglalink_add,8801988337961
+Banglalink_add,8801960532664
+Banglalink_add,8801953617903
+Banglalink_add,8801962410654
+Banglalink_add,8801953813845
+Banglalink_add,8801968554303
+Banglalink_add,8801959543627
+Banglalink_add,8801961343688
+Banglalink_add,8801963534762
+my_custom_range,12345678901
+my_custom_range,12345678902
+another_range,98765432109`;
+            
+            downloadCSV(sampleData, 'sample_custom_range_numbers.csv');
+        }
+
+        function downloadCSV(data, filename) {
+            const blob = new Blob([data], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert(`Sample file "${filename}" downloaded.`);
+        }
+
+        // Show file names when selected
+        document.getElementById('mainNumbersFile').addEventListener('change', function(e) {
+            const fileName = this.files[0]?.name || 'No file selected';
+            this.previousElementSibling.textContent = `Select File: ${fileName}`;
+        });
+
+        document.getElementById('clientAssignmentsFile').addEventListener('change', function(e) {
+            const fileName = this.files[0]?.name || 'No file selected';
+            this.previousElementSibling.textContent = `Select File: ${fileName}`;
+        });
+
+        // Close modals when clicking outside
+        document.getElementById('manualEntryModal').addEventListener('click', (e) => {
+            if (e.target.id === 'manualEntryModal') {
+                hideManualEntry();
+            }
+        });
+
+        document.getElementById('resultModal').addEventListener('click', (e) => {
+            if (e.target.id === 'resultModal') {
+                hideResult();
+            }
+        });
+
+        // Auto-format numbers textarea
+        document.getElementById('numbers').addEventListener('paste', function(e) {
+            setTimeout(() => {
+                let text = this.value;
+                // Replace commas with newlines
+                text = text.replace(/,/g, '\n');
+                // Remove extra spaces and empty lines
+                text = text.split('\n')
+                    .map(line => line.trim())
+                    .filter(line => line.length > 0)
+                    .join('\n');
+                this.value = text;
+                updateNumberCount();
+            }, 100);
+        });
+
+        // Auto-format paste data textarea
+        document.getElementById('pasteData').addEventListener('paste', function(e) {
+            setTimeout(() => {
+                updatePasteDataStats();
+            }, 100);
+        });
+    </script>
+</body>
+</html>

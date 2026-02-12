@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clients Management</title>
+    <style>
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 15px 0;
+            }
+            
+            header h1 {
+                font-size: 1.5em;
+                text-align: center;
+                margin-bottom: 15px;
+            }
+            
+            nav {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .nav-link {
+                padding: 12px 15px;
+                text-align: center;
+                font-size: 14px;
+                border-radius: 6px;
+                margin: 2px 0;
+                background: #f8f9fa;
+            }
+            
+            .nav-link.active {
+                background: #007bff;
+                color: white;
+            }
+            
+            .client-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            .gridview-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            .date-summary-table {
+                font-size: 12px;
+                min-width: 800px;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            th, td {
+                padding: 8px 10px;
+            }
+            
+            .project-table {
+                min-width: 400px;
+            }
+            
+            input[type="text"] {
+                width: 100% !important;
+                margin-bottom: 10px;
+            }
+            
+            .form-container form {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        /* Base Styles */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .nav-link {
+            padding: 10px 15px;
+            text-decoration: none;
+            color: #333;
+            border-radius: 5px;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+        
+        .nav-link:hover {
+            background: #e9ecef;
+        }
+        
+        .nav-link.active {
+            background: #007bff;
+            color: white;
+        }
+        
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 0; 
+            background: #f8f9fa;
+        }
+        
+        .client-card { 
+            background: white;
+            border: 1px solid #ddd; 
+            padding: 0;
+            margin: 10px 0; 
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .client-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            padding: 20px;
+            cursor: pointer;
+            background: white;
+            border-bottom: 1px solid #eee;
+            transition: background 0.3s;
+        }
+        
+        .client-header:hover {
+            background: #f8f9fa;
+        }
+        
+        .client-header h3 {
+            margin: 0;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .client-header .toggle-icon {
+            font-size: 1.2em;
+            transition: transform 0.3s;
+        }
+        
+        .client-header.expanded .toggle-icon {
+            transform: rotate(180deg);
+        }
+        
+        .client-content {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        
+        .client-content.expanded {
+            max-height: 2000px;
+        }
+        
+        .section-toggle {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+        
+        .section-toggle:hover {
+            background: #e9ecef;
+        }
+        
+        .section-toggle h4 {
+            margin: 0;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-toggle .section-icon {
+            font-size: 1.1em;
+            transition: transform 0.3s;
+        }
+        
+        .section-toggle.expanded .section-icon {
+            transform: rotate(180deg);
+        }
+        
+        .section-content {
+            padding: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        
+        .section-content.expanded {
+            max-height: 2000px;
+        }
+        
+        .section-inner {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .numbers-list { 
+            margin: 0;
+        }
+        
+        .btn { 
+            padding: 8px 15px; 
+            margin: 5px; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .btn-danger { 
+            background: #dc3545; 
+            color: white; 
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-success { 
+            background: #28a745; 
+            color: white; 
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-warning { 
+            background: #ffc107; 
+            color: white; 
+        }
+        
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        
+        .btn-info { 
+            background: #17a2b8; 
+            color: white; 
+        }
+        
+        .btn-info:hover {
+            background: #138496;
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin: 10px 0; 
+        }
+        
+        th, td { 
+            padding: 10px 12px; 
+            border: 1px solid #dee2e6; 
+            text-align: left; 
+        }
+        
+        th { 
+            background: #2c3e50; 
+            color: white; 
+            font-weight: 600;
+        }
+        
+        .loading { 
+            text-align: center; 
+            padding: 20px; 
+            color: #666; 
+        }
+        
+        .form-container {
+            background: white;
+            margin: 20px 0;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border: 1px solid #dee2e6;
+        }
+        
+        .form-container h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        
+        input[type="text"] {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-right: 10px;
+            width: 300px;
+            font-size: 14px;
+        }
+        
+        .error-message {
+            color: #dc3545;
+            padding: 12px;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        
+        .success-message {
+            color: #155724;
+            padding: 12px;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        
+        .no-clients {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .no-clients h3 {
+            margin-bottom: 15px;
+        }
+        
+        .total-cell {
+            background: #e8f5e8;
+            font-weight: bold;
+        }
+        
+        .client-cell {
+            background: #f0f8ff;
+            font-weight: bold;
+        }
+        
+        .project-count {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+        
+        .empty-state p {
+            margin: 0;
+        }
+        
+        /* Date Summary Table Styles */
+        .date-summary-container {
+            overflow-x: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin: 10px 0;
+            max-width: 100%;
+        }
+        
+        .date-summary-table {
+            min-width: 1200px;
+            width: auto;
+            margin: 0;
+        }
+        
+        .date-summary-table th,
+        .date-summary-table td {
+            padding: 8px 10px;
+            white-space: nowrap;
+            text-align: center;
+        }
+        
+        .date-summary-table th:first-child,
+        .date-summary-table td:first-child {
+            position: sticky;
+            left: 0;
+            background: #f0f8ff;
+            z-index: 10;
+        }
+        
+        .date-summary-table th:last-child,
+        .date-summary-table td:last-child {
+            position: sticky;
+            right: 0;
+            background: #e8f5e8;
+            z-index: 10;
+        }
+        
+        .date-summary-table th:first-child {
+            background: #2c3e50;
+        }
+        
+        .date-summary-table th:last-child {
+            background: #28a745;
+        }
+        
+        /* Scrollbar styling */
+        .date-summary-container::-webkit-scrollbar {
+            height: 12px;
+        }
+        
+        .date-summary-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 6px;
+        }
+        
+        .date-summary-container::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 6px;
+        }
+        
+        .date-summary-container::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        
+        /* Alert styles */
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            border-radius: 5px;
+        }
+        
+        .alert-success {
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+        
+        .alert-error {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+        
+        .alert-warning {
+            color: #856404;
+            background-color: #fff3cd;
+            border-color: #ffeeba;
+        }
+        
+        .spinner-border {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            vertical-align: text-bottom;
+            border: 0.25em solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            animation: spinner-border .75s linear infinite;
+        }
+        
+        @keyframes spinner-border {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 Clients Management</h1>
+             <nav>
+                <a href="/" class="nav-link">Dashboard</a>
+                <a href="/assign" class="nav-link">Assign Numbers</a>
+                <a href="/upload-main" class="nav-link">Upload Numbers</a>
+                <a href="/clients" class="nav-link active">Clients</a>
+                <a href="/summary" class="nav-link">Summary</a>
+                <a href="/reports" class="nav-link">Reports</a>
+                <a href="/delete-numbers" class="nav-link">Delete Numbers</a>
+                <a href="/duplicate-management" class="nav-link">Duplicate Management</a>
+            </nav>
+        </header>
+
+        <main>
+            {% if error %}
+                <div class="error-message">
+                    <strong>Error:</strong> {{ error }}
+                </div>
+            {% endif %}
+            
+            <!-- Alert container for messages -->
+            <div id="alertContainer"></div>
+            
+            <!-- Add Client Form -->
+            <div class="form-container">
+                <h3>Add New Client</h3>
+                <form id="addClientForm">
+                    <input type="text" id="clientName" placeholder="Enter client name" required>
+                    <button type="submit" class="btn btn-success" id="addClientBtn">Add Client</button>
+                </form>
+            </div>
+            
+            <!-- Clients List -->
+            <div id="clientsContainer">
+                {% for client_name, client_data in clients_data.items() %}
+                <div class="client-card" id="client-{{ client_name }}">
+                    <!-- Client Header - Click to expand/collapse -->
+                    <div class="client-header" onclick="toggleClient('{{ client_name }}')">
+                        <h3>
+                            <span class="toggle-icon">▼</span>
+                            {{ client_name }} ({{ client_data.count }} numbers)
+                        </h3>
+                        <div>
+                            <button class="btn btn-success btn-sm" onclick="event.stopPropagation(); exportClient('{{ client_name }}')">
+                                Export All
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="event.stopPropagation(); deleteClient('{{ client_name }}')">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Client Content - Hidden by default -->
+                    <div class="client-content" id="content-{{ client_name }}">
+                        <!-- Projects Summary Section -->
+                        <div class="section-toggle" onclick="toggleSection('projects-{{ client_name }}')">
+                            <h4>
+                                <span class="section-icon">▼</span>
+                                📊 Projects Summary
+                            </h4>
+                        </div>
+                        <div class="section-content" id="projects-{{ client_name }}">
+                            <div class="section-inner">
+                                {% if client_data.project_summary %}
+                                <div class="numbers-list">
+                                    <div class="table-container">
+                                        <table class="project-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Project</th>
+                                                    <th>Number Count</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for project in client_data.project_summary %}
+                                                <tr>
+                                                    <td>{{ project.name }}</td>
+                                                    <td class="project-count">{{ project.count }}</td>
+                                                    <td>
+                                                        <button class="btn btn-info btn-sm" onclick="downloadProjectNumbers('{{ client_name }}', '{{ project.name }}')">
+                                                            Download Numbers
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <div class="empty-state">
+                                    <p>No projects found for this client.</p>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Date-wise Summary Section -->
+                        <div class="section-toggle" onclick="toggleSection('dates-{{ client_name }}')">
+                            <h4>
+                                <span class="section-icon">▼</span>
+                                📅 Date-wise Amount Summary
+                            </h4>
+                            <button class="btn btn-warning btn-sm" onclick="event.stopPropagation(); downloadDateSummary('{{ client_name }}')">
+                                Download CSV
+                            </button>
+                        </div>
+                        <div class="section-content" id="dates-{{ client_name }}">
+                            <div class="section-inner">
+                                <div id="date-summary-{{ client_name }}" class="loading">
+                                    Loading date summary...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="no-clients">
+                    <h3>No clients found</h3>
+                    <p>Add your first client above to get started.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ========== ADD CLIENT FUNCTIONALITY ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            const addClientForm = document.getElementById('addClientForm');
+            const addClientBtn = document.getElementById('addClientBtn');
+            
+            if (addClientForm) {
+                addClientForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    addNewClient();
+                });
+            }
+        });
+        
+        function addNewClient() {
+            const clientNameInput = document.getElementById('clientName');
+            const addClientBtn = document.getElementById('addClientBtn');
+            const clientName = clientNameInput.value.trim();
+            
+            // Validate input
+            if (!clientName) {
+                showAlert('Please enter a client name', 'error');
+                return;
+            }
+            
+            // Validate client name format
+            if (!/^[a-zA-Z0-9\s\-_&.]+$/.test(clientName)) {
+                showAlert('Client name can only contain letters, numbers, spaces, hyphens, underscores, dots, and ampersands', 'error');
+                return;
+            }
+            
+            // Disable button and show loading
+            const originalText = addClientBtn.innerHTML;
+            addClientBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Adding...';
+            addClientBtn.disabled = true;
+            
+            // Send AJAX request to backend
+            fetch('/add-client', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams({
+                    'clientName': clientName
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    showAlert(data.message, 'success');
+                    clientNameInput.value = ''; // Clear input field
+                    
+                    // Reload page after 1 second to show new client
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    showAlert('Error: ' + data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('Failed to add client. Please try again.', 'error');
+            })
+            .finally(() => {
+                // Restore button state
+                addClientBtn.innerHTML = originalText;
+                addClientBtn.disabled = false;
+            });
+        }
+        
+        function showAlert(message, type) {
+            // Remove existing alerts
+            const existingAlert = document.querySelector('#alertContainer .alert');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            
+            // Create alert element
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" onclick="this.parentElement.remove()" style="float: right; border: none; background: none; font-size: 1.2em; cursor: pointer;">&times;</button>
+            `;
+            
+            // Add to container
+            const container = document.getElementById('alertContainer');
+            container.appendChild(alertDiv);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentElement) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+        
+        // ========== EXISTING FUNCTIONS ==========
+        
+        function exportClient(clientName) {
+            window.location.href = `/export-client/${clientName}`;
+        }
+        
+        function deleteClient(clientName) {
+            if (confirm(`Are you sure you want to delete client "${clientName}"? This will move all their numbers back to unassigned.`)) {
+                fetch('/delete-client', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        clientName: clientName
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert(data.message, 'success');
+                        // Remove client card from UI
+                        const clientCard = document.getElementById(`client-${clientName}`);
+                        if (clientCard) {
+                            clientCard.style.transition = 'opacity 0.3s';
+                            clientCard.style.opacity = '0';
+                            setTimeout(() => {
+                                clientCard.remove();
+                                // If no clients left, show message
+                                if (!document.querySelector('.client-card')) {
+                                    window.location.reload();
+                                }
+                            }, 300);
+                        }
+                    } else {
+                        showAlert('Error: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Failed to delete client. Please try again.', 'error');
+                });
+            }
+        }
+
+        function downloadProjectNumbers(clientName, projectName) {
+            window.location.href = `/download-project-numbers/${clientName}/${encodeURIComponent(projectName)}`;
+        }
+
+        // Toggle client expansion
+        function toggleClient(clientName) {
+            const header = document.querySelector(`#client-${clientName} .client-header`);
+            const content = document.getElementById(`content-${clientName}`);
+            
+            header.classList.toggle('expanded');
+            content.classList.toggle('expanded');
+        }
+
+        // Toggle section expansion
+        function toggleSection(sectionId) {
+            const toggle = document.querySelector(`#${sectionId}`).previousElementSibling;
+            const content = document.getElementById(sectionId);
+            
+            toggle.classList.toggle('expanded');
+            content.classList.toggle('expanded');
+        }
+
+        // Load date-wise summary for each client in pivot format
+        function loadDateSummary(clientName) {
+            fetch(`/api/client-date-summary/${clientName}`)
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById(`date-summary-${clientName}`);
+                    if (data.success && data.dates && data.dates.length > 0) {
+                        let html = '<div class="date-summary-container"><table class="date-summary-table"><thead><tr>';
+                        
+                        // Header row
+                        html += '<th>Client</th>';
+                        data.dates.forEach(date => {
+                            html += `<th>${date}</th>`;
+                        });
+                        html += '<th>Total</th>';
+                        html += '</tr></thead><tbody><tr>';
+                        
+                        // Data row
+                        html += `<td>${data.client_name}</td>`;
+                        data.dates.forEach(date => {
+                            const amount = data.date_amounts[date] || 0;
+                            html += `<td>${parseInt(amount)}</td>`;
+                        });
+                        html += `<td>${parseInt(data.total_amount)}</td>`;
+                        html += '</tr></tbody></table></div>';
+                        
+                        container.innerHTML = html;
+                    } else {
+                        container.innerHTML = '<div class="empty-state"><p>No date summary data available.</p></div>';
+                    }
+                })
+                .catch(error => {
+                    document.getElementById(`date-summary-${clientName}`).innerHTML = 
+                        '<div class="empty-state"><p>Error loading date summary.</p></div>';
+                });
+        }
+
+        // Download function
+        function downloadDateSummary(clientName) {
+            window.location.href = `/download-client-date-summary/${clientName}`;
+        }
+
+        // Load summaries when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            {% for client_name, client_data in clients_data.items() %}
+            loadDateSummary('{{ client_name }}');
+            {% endfor %}
+        });
+    </script>
+</body>
+</html>

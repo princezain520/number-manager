@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Numbers - Number Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* ... (keep all your existing CSS styles) ... */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🗑️ Delete Numbers</h1>
+            <nav>
+                <a href="/" class="nav-link">Dashboard</a>
+                <a href="/assign" class="nav-link">Assign Numbers</a>
+                <a href="/upload-main" class="nav-link">Upload Numbers</a>
+                <a href="/clients" class="nav-link">Clients</a>
+                <a href="/summary" class="nav-link">Summary</a>
+                <a href="/reports" class="nav-link">Reports</a>
+                <a href="/delete-numbers" class="nav-link active">Delete Numbers</a>
+                <a href="/duplicate-management" class="nav-link">Duplicate Management</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="delete-container">
+                <!-- Bulk Delete Section -->
+                <div class="delete-section">
+                    <h2>Bulk Delete Numbers</h2>
+                    <div class="delete-card">
+                        <p>Upload a file with numbers to delete. Numbers will be removed from clients and main database.</p>
+                        <form id="bulkDeleteForm" enctype="multipart/form-data" class="delete-form">
+                            <div class="form-group">
+                                <label for="deleteFile">Select File:</label>
+                                <input type="file" id="deleteFile" name="file" accept=".csv,.txt" required>
+                                <small class="form-help">CSV or Text file with numbers to delete (Excel not supported)</small>
+                            </div>
+                            <button type="submit" class="btn btn-danger">Delete Numbers</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Multiple Numbers Delete Section -->
+                <div class="delete-section">
+                    <h2>Delete Multiple Numbers (Text Input)</h2>
+                    <div class="delete-card">
+                        <p>Enter multiple numbers to delete. Each number should be on a new line, separated by commas, or spaces.</p>
+                        <form id="multipleDeleteForm" class="delete-form">
+                            <div class="form-group">
+                                <label for="multipleNumbers">Phone Numbers:</label>
+                                <textarea id="multipleNumbers" name="numbers" rows="6" required 
+                                          placeholder="Enter numbers (one per line, or separated by commas):
+5049526558518
+5049526191322
+5049525507861
+639151863239,639150578972,639150187848"></textarea>
+                                <small class="form-help">You can enter numbers separated by new lines, commas, or spaces.</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="numberCount">Numbers Count:</label>
+                                <input type="text" id="numberCount" readonly value="0 numbers detected" class="count-display">
+                            </div>
+                            <button type="submit" class="btn btn-danger">Delete Numbers</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- File Format Instructions -->
+                <div class="instructions-section">
+                    <h3>📋 File Format Examples</h3>
+                    
+                    <div class="format-examples">
+                        <div class="format-example">
+                            <h4>CSV Format:</h4>
+                            <pre><code>Number
+639151863239
+639150578972
+639150187848
+639152846528</code></pre>
+                        </div>
+
+                        <div class="format-example">
+                            <h4>Text File Format:</h4>
+                            <pre><code>639151863239
+639150578972
+639150187848
+639152846528</code></pre>
+                        </div>
+
+                        <div class="format-example">
+                            <h4>With Client Column (Optional):</h4>
+                            <pre><code>Client,Number
+Naveed,639151863239
+Naveed,639150578972
+Hashmat,639150187848
+Hashmat,639152846528</code></pre>
+                            <p><em>Client column is optional. System will find and delete numbers from all clients.</em></p>
+                        </div>
+
+                        <div class="format-example">
+                            <h4>Text Input Examples:</h4>
+                            <pre><code>// New line separated:
+5049526558518
+5049526191322
+5049525507861
+
+// Comma separated:
+5049526558518,5049526191322,5049525507861
+
+// Mixed format:
+5049526558518,5049526191322
+5049525507861
+5049526558519,5049526191323</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- What Happens Section -->
+                <div class="info-section">
+                    <h3>⚡ What Happens When You Delete Numbers?</h3>
+                    <div class="info-card">
+                        <div class="process-steps">
+                            <div class="step">
+                                <span class="step-number">1</span>
+                                <div class="step-content">
+                                    <h4>Remove from Clients</h4>
+                                    <p>Number is removed from all client assignment files</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <span class="step-number">2</span>
+                                <div class="step-content">
+                                    <h4>Remove from Main Database</h4>
+                                    <p>Number is completely removed from the main numbers database</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <span class="step-number">3</span>
+                                <div class="step-content">
+                                    <h4>Generate Deletion Report</h4>
+                                    <p>CSV report is created showing which numbers were deleted from which clients</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <span class="step-number">4</span>
+                                <div class="step-content">
+                                    <h4>Update Dashboard</h4>
+                                    <p>Dashboard counts are automatically updated to reflect the changes</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div id="deleteResult" class="result-container" style="display: none;"></div>
+
+                <!-- Quick Actions -->
+                <div class="actions-section">
+                    <h3>🔧 Quick Actions</h3>
+                    <div class="actions-card">
+                        <div class="action-buttons">
+                            <button onclick="downloadDeletionSample()" class="btn btn-small btn-secondary">
+                                Download Sample File
+                            </button>
+                            <button onclick="clearTextArea()" class="btn btn-small btn-outline">
+                                Clear Text Input
+                            </button>
+                            <button onclick="goToDashboard()" class="btn btn-small btn-primary">
+                                Back to Dashboard
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Handle bulk delete form
+        document.getElementById('bulkDeleteForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await handleBulkDelete(e.target);
+        });
+
+        // Handle multiple delete form
+        document.getElementById('multipleDeleteForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            await handleMultipleDelete(e.target);
+        });
+
+        // Count numbers in textarea
+        document.getElementById('multipleNumbers').addEventListener('input', function(e) {
+            const text = this.value.trim();
+            let count = 0;
+            
+            if (text) {
+                // Split by newline, comma, or space and filter out empty strings
+                const numbers = text.split(/[\n, ]+/).filter(num => num.trim() !== '');
+                count = numbers.length;
+            }
+            
+            document.getElementById('numberCount').value = `${count} number${count !== 1 ? 's' : ''} detected`;
+        });
+
+        async function handleBulkDelete(form) {
+            const formData = new FormData(form);
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            
+            submitBtn.textContent = 'Deleting...';
+            submitBtn.disabled = true;
+
+            // Show loading state
+            const resultDiv = document.getElementById('deleteResult');
+            resultDiv.innerHTML = `
+                <div class="info-message">
+                    <h3>⏳ Processing Deletion...</h3>
+                    <p>Please wait while we remove numbers from clients and database.</p>
+                </div>
+            `;
+            resultDiv.style.display = 'block';
+
+            try {
+                const response = await fetch('/delete-numbers', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                // Check if response is JSON
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    throw new Error(`Server returned non-JSON response: ${text.substring(0, 100)}...`);
+                }
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || `Server error: ${response.status}`);
+                }
+
+                if (data.success) {
+                    const details = data.details || {};
+                    resultDiv.innerHTML = `
+                        <div class="success-message">
+                            <h3>✅ Deletion Completed!</h3>
+                            <p>${data.message}</p>
+                            <div class="deletion-summary">
+                                <p><strong>Deletion Summary:</strong></p>
+                                <ul>
+                                    <li>Total numbers processed: ${details.total_numbers_processed || 0}</li>
+                                    <li>Deleted from clients: ${details.deleted_from_clients || 0}</li>
+                                    <li>Deleted from unassigned: ${details.deleted_from_unassigned || 0}</li>
+                                    <li>Clients affected: ${details.clients_affected || 0}</li>
+                                </ul>
+                            </div>
+                            <div class="action-buttons">
+                                <button onclick="downloadDeletionReport('${details.deletion_report || 'deletion_report.csv'}')" class="btn btn-primary">
+                                    📥 Download Deletion Report
+                                </button>
+                                <button onclick="goToDashboard()" class="btn btn-secondary">View Dashboard</button>
+                                <button onclick="hideResult()" class="btn btn-outline">Delete More</button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error-message">
+                            <h3>❌ Deletion Error</h3>
+                            <p>${data.message}</p>
+                            <button onclick="hideResult()" class="btn btn-primary">Try Again</button>
+                        </div>
+                    `;
+                }
+                
+                resultDiv.scrollIntoView({ behavior: 'smooth' });
+                
+            } catch (error) {
+                console.error('Bulk delete error:', error);
+                resultDiv.innerHTML = `
+                    <div class="error-message">
+                        <h3>❌ Error Processing Request</h3>
+                        <p>${error.message}</p>
+                        <p><small>Please check if the server is running and try again.</small></p>
+                        <button onclick="hideResult()" class="btn btn-primary">Try Again</button>
+                    </div>
+                `;
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+                form.reset();
+            }
+        }
+
+        async function handleMultipleDelete(form) {
+            const formData = new FormData(form);
+            const numbers = formData.get('numbers');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            
+            if (!numbers || numbers.trim() === '') {
+                alert('Please enter at least one phone number');
+                return;
+            }
+
+            submitBtn.textContent = 'Deleting...';
+            submitBtn.disabled = true;
+
+            // Show loading state
+            const resultDiv = document.getElementById('deleteResult');
+            resultDiv.innerHTML = `
+                <div class="info-message">
+                    <h3>⏳ Deleting Numbers...</h3>
+                    <p>Processing multiple numbers deletion request.</p>
+                </div>
+            `;
+            resultDiv.style.display = 'block';
+
+            try {
+                const response = await fetch('/api/delete-multiple-numbers', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ numbers: numbers })
+                });
+
+                // Check if response is JSON
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    throw new Error(`Server returned non-JSON response: ${text.substring(0, 100)}...`);
+                }
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || `Server error: ${response.status}`);
+                }
+
+                if (data.success) {
+                    const details = data.details || {};
+                    resultDiv.innerHTML = `
+                        <div class="success-message">
+                            <h3>✅ Numbers Deleted Successfully!</h3>
+                            <p>${data.message}</p>
+                            <div class="deletion-summary">
+                                <p><strong>Deletion Summary:</strong></p>
+                                <ul>
+                                    <li>Total numbers input: ${details.total_numbers_input || 0}</li>
+                                    <li>Valid numbers found: ${details.valid_numbers_found || 0}</li>
+                                    <li>Deleted from clients: ${details.deleted_from_clients || 0}</li>
+                                    <li>Deleted from unassigned: ${details.deleted_from_unassigned || 0}</li>
+                                    <li>Clients affected: ${details.clients_affected?.length || 0}</li>
+                                </ul>
+                        `;
+                
+                    if (details.invalid_numbers && details.invalid_numbers.length > 0) {
+                        resultDiv.innerHTML += `
+                                <div class="troubleshooting-tips">
+                                    <p><strong>⚠️ Invalid Numbers (not processed):</strong></p>
+                                    <p>${details.invalid_numbers.join(', ')}</p>
+                                </div>
+                        `;
+                    }
+                    
+                    resultDiv.innerHTML += `
+                            </div>
+                            <div class="action-buttons">
+                                <button onclick="downloadDeletionReport('${details.deletion_report || 'deletion_report.csv'}')" class="btn btn-primary">
+                                    📥 Download Deletion Report
+                                </button>
+                                <button onclick="goToDashboard()" class="btn btn-secondary">View Dashboard</button>
+                                <button onclick="hideResult()" class="btn btn-outline">Delete More</button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error-message">
+                            <h3>❌ Deletion Failed</h3>
+                            <p>${data.message}</p>
+                            ${data.invalid_numbers ? `<p>Invalid numbers: ${data.invalid_numbers.join(', ')}</p>` : ''}
+                            <button onclick="hideResult()" class="btn btn-primary">Try Again</button>
+                        </div>
+                    `;
+                }
+                
+                resultDiv.scrollIntoView({ behavior: 'smooth' });
+                
+            } catch (error) {
+                console.error('Multiple delete error:', error);
+                resultDiv.innerHTML = `
+                    <div class="error-message">
+                        <h3>❌ Server Error</h3>
+                        <p>${error.message}</p>
+                        <p><small>Please check if the /api/delete-multiple-numbers endpoint exists and try again.</small></p>
+                        <button onclick="hideResult()" class="btn btn-primary">Try Again</button>
+                    </div>
+                `;
+            } finally {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+                form.reset();
+                document.getElementById('numberCount').value = '0 numbers detected';
+            }
+        }
+
+        function downloadDeletionReport(filename) {
+            window.location.href = `/download-deletion-report/${filename}`;
+        }
+
+        function downloadDeletionSample() {
+            const sampleData = `Number
+639151863239
+639150578972
+639150187848
+639152846528
+639151739239
+639152848764
+639152772782
+639150917196
+639151351384
+639150444124`;
+            
+            const blob = new Blob([sampleData], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sample_numbers_to_delete.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('Sample deletion file downloaded.');
+        }
+
+        function clearTextArea() {
+            document.getElementById('multipleNumbers').value = '';
+            document.getElementById('numberCount').value = '0 numbers detected';
+        }
+
+        function hideResult() {
+            document.getElementById('deleteResult').style.display = 'none';
+        }
+
+        function goToDashboard() {
+            window.location.href = '/';
+        }
+
+        // Show file names when selected
+        document.getElementById('deleteFile').addEventListener('change', function(e) {
+            const fileName = this.files[0]?.name || 'No file selected';
+            this.previousElementSibling.textContent = `Select File: ${fileName}`;
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Summary - Number Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Mobile Styles */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                padding: 15px 0;
+            }
+            
+            header h1 {
+                font-size: 1.5em;
+                text-align: center;
+                margin-bottom: 15px;
+            }
+            
+            nav {
+                display: flex;
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .nav-link {
+                padding: 12px 15px;
+                text-align: center;
+                font-size: 14px;
+                border-radius: 6px;
+                margin: 2px 0;
+                background: #f8f9fa;
+            }
+            
+            .nav-link.active {
+                background: #007bff;
+                color: white;
+            }
+            
+            .summary-container {
+                padding: 15px;
+            }
+            
+            .summary-stats {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            .summary-table {
+                font-size: 12px;
+                min-width: 600px;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            th, td {
+                padding: 8px 10px;
+            }
+            
+            .download-btn {
+                width: 100%;
+                padding: 12px;
+                font-size: 14px;
+                margin-bottom: 15px;
+            }
+        }
+
+        /* Base Styles */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .nav-link {
+            padding: 10px 15px;
+            text-decoration: none;
+            color: #333;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .nav-link.active {
+            background: #007bff;
+            color: white;
+        }
+        
+        .summary-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .summary-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .summary-stats p {
+            margin: 0;
+            font-size: 1.1em;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        .summary-table th {
+            background: #2c3e50;
+            color: white;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .summary-table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .summary-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .summary-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        
+        .no-data h3 {
+            margin-bottom: 15px;
+        }
+        
+        .no-data a {
+            color: #007bff;
+            text-decoration: none;
+        }
+        
+        .no-data a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Download Button Styles */
+        .download-section {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+        
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .download-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .download-btn:active {
+            transform: translateY(0);
+        }
+        
+        .download-btn i {
+            font-size: 16px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📞 Assignment Summary</h1>
+          <nav>
+                <a href="/" class="nav-link">Dashboard</a>
+                <a href="/assign" class="nav-link">Assign Numbers</a>
+                <a href="/upload-main" class="nav-link">Upload Numbers</a>
+                <a href="/clients" class="nav-link">Clients</a>
+                <a href="/summary" class="nav-link active">Summary</a>
+                <a href="/reports" class="nav-link">Reports</a>
+                <a href="/delete-numbers" class="nav-link">Delete Numbers</a>
+                <a href="/duplicate-management" class="nav-link">Duplicate Management</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="summary-container">
+                {% if summary_data %}
+                <div class="download-section">
+                   <a href="{{ url_for('summary.download_summary_csv') }}" class="download-btn"></a>
+                        <i class="fas fa-download"></i>
+                        Download CSV
+                    </a>
+                </div>
+                
+                <div class="summary-stats">
+                    <p>Total Assignments: <strong>{{ summary_data|length }}</strong></p>
+                    <p>Unique Clients: <strong>{{ summary_data|map(attribute='Client')|unique|list|length }}</strong></p>
+                </div>
+                
+                <div class="table-container">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Client</th>
+                                <th>Number</th>
+                                <th>Local Number</th>
+                                <th>Range</th>
+                                <th>Date Added</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in summary_data %}
+                            <tr>
+                                <td>{{ item.Client }}</td>
+                                <td>{{ item.Number }}</td>
+                                <td>{{ item.LocalNumber }}</td>
+                                <td>{{ item.Range }}</td>
+                                <td>{{ item.DateAdded }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="no-data">
+                    <h3>No assignments yet</h3>
+                    <p>Go to <a href="/assign">Assign Numbers</a> to get started.</p>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</body>
+</html>
